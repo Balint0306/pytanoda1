@@ -55,9 +55,8 @@ export default function Home() {
   const handleNextLesson = () => {
     if (!activeItem || activeItem.type !== 'lesson') return;
   
-    // Lesson completion is now handled in LessonView, so we just check it
+    // Strict check: ensure the current lesson is completed before moving on.
     if (!completedLessons.has(activeItem.itemId)) {
-      // This case should ideally not be hit if the button is disabled correctly
       return;
     }
   
@@ -147,6 +146,7 @@ export default function Home() {
             <div className="flex-grow overflow-auto p-6">
                 {lesson && (
                   <LessonView
+                    key={lesson.id}
                     lesson={lesson}
                     isCompleted={isLessonCompleted}
                     onComplete={() => handleCompleteLesson(lesson.id)}

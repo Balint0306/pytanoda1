@@ -34,7 +34,7 @@ export type Course = Module[];
 export const pythonCourse: Course = [
   {
     id: "module-1",
-    title: "1. Bevezetés",
+    title: "1. Bevezetés és Alapok",
     description: "Kezdd az utazásodat a Python alapjaival.",
     lessons: [
       {
@@ -47,7 +47,7 @@ export const pythonCourse: Course = [
           },
           {
             type: "paragraph",
-            text: "Több programozási paradigmát is támogat, beleértve a strukturált (különösen a procedurális), objektum-orientált és funkcionális programozást. Nézzük meg a klasszikus 'Helló, Világ!' példát.",
+            text: "Több programozási paradigmát is támogat, beleértve a strukturált (különösen a procedurális), objektum-orientált és funkcionális programozást. Nézzük meg a klasszikus 'Helló, Világ!' példát. Ez a program kiírja a megadott szöveget a konzolra. A 'print' egy beépített függvény, ami ezt a feladatot végzi el.",
           },
           {
             type: "code",
@@ -57,35 +57,39 @@ export const pythonCourse: Course = [
       },
       {
         id: "lesson-1-2",
-        title: "Változók és adattípusok",
+        title: "Változók és Adattípusok",
         content: [
           {
             type: "paragraph",
-            text: "A Pythonban a változók akkor jönnek létre, amikor értéket adsz nekik. Nem kell őket explicit módon deklarálni. A Pythonnak számos standard adattípusa van.",
+            text: "A Pythonban a változók akkor jönnek létre, amikor értéket adsz nekik. Nem kell őket explicit módon deklarálni. A változók olyanok, mint a címkézett dobozok, amikben adatokat tárolhatunk.",
           },
           {
             type: "paragraph",
-            text: "A gyakori adattípusok közé tartoznak az egészek (int), a lebegőpontos számok (float), a szövegek (str) és a logikai értékek (bool).",
+            text: "A gyakori adattípusok a következők: egész számok (int), lebegőpontos számok (float), szövegek (str) és logikai értékek (bool - True vagy False).",
           },
           {
             type: "code",
-            code: `# Egész típusú változó
+            code: `# Egész típusú változó (integer)
 x = 10
 
-# Lebegőpontos típusú változó
+# Lebegőpontos típusú változó (float)
 y = 3.14
 
-# Szöveg típusú változó
+# Szöveg típusú változó (string)
 udvozles = "Szia, PyTanoda"
 
-# Logikai típusú változó
-tanulok = True`,
+# Logikai típusú változó (boolean)
+tanulok_e = True
+
+# A változók értékét ki is írathatjuk
+print(x)
+print(udvozles)`,
           },
         ]
       },
-       {
+      {
         id: "lesson-1-3",
-        title: "Alapvető műveletek",
+        title: "Alapvető Műveletek",
         content: [
           {
             type: "paragraph",
@@ -96,26 +100,57 @@ tanulok = True`,
             code: `a = 10
 b = 3
 
-osszeg = a + b  # 13
-kulonbseg = a - b # 7
-szorzat = a * b # 30
-hanyados = a / b # 3.33...
-maradek = a % b # 1
-hatvany = a ** b # 1000`
+osszeg = a + b      # 13
+kulonbseg = a - b   # 7
+szorzat = a * b     # 30
+hanyados = a / b    # 3.333...
+
+# Van néhány speciális operátor is:
+maradek = a % b     # 1 (osztási maradék)
+egesz_osztas = a // b # 3 (az osztás egész része)
+hatvany = a ** b    # 1000 (10 a 3. hatványon)`
           },
           {
               type: "paragraph",
-              text: "A szövegeket (stringeket) össze is fűzhetjük a `+` operátorral."
+              text: "A szövegeket (stringeket) össze is fűzhetjük a `+` operátorral. Ezt string konkatenációnak hívjuk."
           },
           {
               type: "code",
               code: `keresztnev = "John"
 vezeteknev = "Doe"
-teljes_nev = vezeteknev + " " + keresztnev
-print(teljes_nev) # "Doe John"`
+
+# A szóközre is szükség van a nevek között
+teljes_nev = vezeteknev + " " + keresztnev 
+print(teljes_nev) # Kiírja: Doe John`
           }
         ]
       },
+      {
+        id: "lesson-1-4",
+        title: "Felhasználói Bemenet",
+        content: [
+          {
+            type: "paragraph",
+            text: "Gyakran szeretnénk adatokat bekérni a felhasználótól. Erre az `input()` függvényt használhatjuk. Ez a függvény mindig szöveg (string) típussal tér vissza."
+          },
+          {
+            type: "code",
+            code: `nev = input("Hogy hívnak? ")
+print("Szia, " + nev + "!")`
+          },
+          {
+            type: "paragraph",
+            text: "Ha számokkal szeretnénk dolgozni, az `input()` által visszaadott értéket át kell alakítanunk (cast) `int()` vagy `float()` függvénnyel."
+          },
+          {
+            type: "code",
+            code: `kor_str = input("Hány éves vagy? ")
+kor_szam = int(kor_str) # Átalakítás egész számmá
+szuletesi_ev = 2024 - kor_szam
+print("Te körülbelül " + str(szuletesi_ev) + "-ban születtél.") # Kiíratáshoz vissza kell alakítani stringgé`
+          }
+        ]
+      }
     ],
     quiz: [
       {
@@ -132,15 +167,15 @@ print(teljes_nev) # "Doe John"`
       },
       {
         id: "q-1-2",
-        text: "Melyik NEM standard adattípus a Pythonban?",
+        text: "Milyen adattípust ad vissza az `input()` függvény?",
         options: [
           { id: "opt1", text: "int" },
-          { id: "opt2", text: "char" },
+          { id: "opt2", text: "bool" },
           { id: "opt3", text: "float" },
           { id: "opt4", text: "str" },
         ],
-        correctOptionId: "opt2",
-        explanation: "Míg más nyelvekben van `char` típus az egyes karakterek számára, a Python az egyes karaktereket 1 hosszúságú sztringként kezeli."
+        correctOptionId: "opt4",
+        explanation: "Az `input()` függvény mindig string (str) típusként olvassa be a felhasználói bemenetet, még akkor is, ha a felhasználó számokat ír be."
       },
        {
         id: "q-1-3",
@@ -154,20 +189,36 @@ print(teljes_nev) # "Doe John"`
         correctOptionId: "opt3",
         explanation: "A Pythonban a '#' karakterrel kezdődő sorok számítanak megjegyzésnek, és a futtató figyelmen kívül hagyja őket."
       },
+       {
+        id: "q-1-4",
+        text: "Mi az eredménye a `10 // 3` műveletnek?",
+        options: [
+          { id: "opt1", text: "3.333" },
+          { id: "opt2", text: "1" },
+          { id: "opt3", text: "3" },
+          { id: "opt4", text: "Hiba" },
+        ],
+        correctOptionId: "opt3",
+        explanation: "A `//` operátor az egész osztás jele, ami az osztás egész részét adja vissza, a maradékot eldobja."
+      }
     ],
   },
   {
     id: "module-2",
-    title: "2. Vezérlési szerkezetek",
+    title: "2. Vezérlési Szerkezetek",
     description: "Tanuld meg, hogyan irányítsd a programjaid folyamát.",
     lessons: [
       {
         id: "lesson-2-1",
-        title: "Feltételes utasítások",
+        title: "Feltételes Utasítások",
         content: [
           {
             type: "paragraph",
-            text: "A feltételes utasítások (if, elif, else) lehetővé teszik, hogy bizonyos kódblokkokat hajts végre attól függően, hogy egy feltétel igaz vagy hamis.",
+            text: "A feltételes utasítások (`if`, `elif`, `else`) lehetővé teszik, hogy bizonyos kódblokkokat hajts végre attól függően, hogy egy feltétel igaz (`True`) vagy hamis (`False`).",
+          },
+          {
+            type: "paragraph",
+            text: "A program folyamatát egy elágazáshoz hasonlíthatjuk: ha a feltétel teljesül, az egyik úton megy tovább, ha nem, akkor a másikon."
           },
           {
             type: "code",
@@ -184,33 +235,76 @@ else:
       },
       {
         id: "lesson-2-2",
-        title: "Ciklusok",
+        title: "Logikai Operátorok",
         content: [
           {
             type: "paragraph",
-            text: "A ciklusokat egy kódblokk ismételt végrehajtására használjuk. A Pythonnak két fő ciklusa van: a `for` ciklus és a `while` ciklus.",
+            text: "Összetettebb feltételeket is létrehozhatunk a `and` (és), `or` (vagy), és `not` (nem) logikai operátorok segítségével."
           },
           {
             type: "paragraph",
-            text: "A `for` ciklust egy sorozat bejárására használjuk. Gyakran használják a `range()` függvénnyel, ami egy számsorozatot generál.",
+            text: "`and`: Akkor igaz, ha mindkét feltétel igaz.\n`or`: Akkor igaz, ha legalább az egyik feltétel igaz.\n`not`: Megfordítja a feltétel logikai értékét."
+          },
+          {
+            type: "code",
+            code: `napsutes = True
+eso = False
+
+if napsutes and not eso:
+    print("Szuper idő van a szabadban!")
+
+hetvege = True
+penz = 5000
+
+if hetvege or penz > 10000:
+    print("Mehetünk kirándulni!")`
+          }
+        ]
+      },
+      {
+        id: "lesson-2-3",
+        title: "While Ciklus",
+        content: [
+          {
+            type: "paragraph",
+            text: "A `while` ciklus addig ismétli a benne lévő kódblokkot, amíg a megadott feltétele igaz. Fontos gondoskodni róla, hogy a feltétel előbb-utóbb hamissá váljon, különben végtelen ciklusba kerülünk."
+          },
+          {
+            type: "code",
+            code: `# Egy while ciklus, ami visszaszámol
+szamlalo = 5
+while szamlalo > 0:
+    print(szamlalo)
+    szamlalo = szamlalo - 1 # Vagy röviden: szamlalo -= 1
+print("Indulás!")`
+          }
+        ]
+      },
+      {
+        id: "lesson-2-4",
+        title: "For Ciklus és a Range",
+        content: [
+          {
+            type: "paragraph",
+            text: "A `for` ciklust leggyakrabban arra használjuk, hogy egy adatsorozat (például egy lista vagy egy számsor) minden elemén végigmenjünk. Ehhez tökéletes a `range()` függvény."
+          },
+          {
+            type: "paragraph",
+            text: "`range(stop)`: 0-tól `stop-1`-ig generál számokat.\n`range(start, stop)`: `start`-tól `stop-1`-ig generál számokat.\n`range(start, stop, step)`: `start`-tól `stop-1`-ig generál számokat `step` lépésközzel."
           },
           {
             type: "code",
             code: `# Egy for ciklus, ami 5-ször fut le (0-tól 4-ig)
 for i in range(5):
-    print(f"Ez a(z) {i+1}. kör a ciklusban.")`,
-          },
-          {
-            type: "paragraph",
-            text: "A `while` ciklus addig folytatódik, amíg egy feltétel igaz.",
-          },
-          {
-            type: "code",
-            code: `# Egy while ciklus
-szamlalo = 0
-while szamlalo < 5:
-    print(f"A számláló értéke {szamlalo}")
-    szamlalo += 1`
+    print(f"Ez a(z) {i+1}. kör a ciklusban.")
+
+# Ciklus 2-től 7-ig
+for i in range(2, 8):
+    print(i)
+    
+# Ciklus 10-től 0-ig, 2-esével csökkenve
+for i in range(10, -1, -2):
+    print(i)`
           }
         ]
       },
@@ -239,6 +333,18 @@ while szamlalo < 5:
         ],
         correctOptionId: "opt3",
         explanation: "Ha a `while` ciklus feltétele mindig igaz marad, a program végtelen ciklusba esik, és soha nem fejeződik be magától."
+      },
+      {
+        id: "q-2-3",
+        text: "Milyen értékeket fog kiírni a `for i in range(1, 4): print(i)` kód?",
+        options: [
+          { id: "opt1", text: "1, 2, 3, 4" },
+          { id: "opt2", text: "1, 2, 3" },
+          { id: "opt3", text: "0, 1, 2, 3" },
+          { id: "opt4", text: "4" },
+        ],
+        correctOptionId: "opt2",
+        explanation: "A `range(1, 4)` a számokat 1-től (beleértve) 4-ig (kizárva) generálja le, tehát az értékek 1, 2 és 3 lesznek."
       }
     ],
   },
@@ -249,45 +355,81 @@ while szamlalo < 5:
     lessons: [
       {
         id: "lesson-3-1",
-        title: "Listák",
+        title: "Listák Alapjai",
         content: [
             {
                 type: "paragraph",
-                text: "A lista egy rendezett és módosítható gyűjtemény. A listák szögletes zárójelekkel jönnek létre. Lehetővé teszik az ismétlődő elemeket."
+                text: "A lista egy rendezett és módosítható gyűjtemény. A listák szögletes zárójelekkel `[]` jönnek létre, elemeiket vesszővel választjuk el. Lehetővé teszik az ismétlődő elemeket, és különböző típusú adatokat is tárolhatunk bennük egyszerre."
             },
             {
                 type: "code",
                 code: `etel = ["pizza", "hamburger", "hotdog"]
 print(etel)
 
-# Elem hozzáadása
-etel.append("sushi")
-print(etel)
-
-# Elem elérése index alapján
+# Elem elérése index alapján (a számozás 0-val kezdődik!)
 print(etel[0]) # 'pizza'
 
 # Elem módosítása
 etel[1] = "tészta"
-print(etel)`
+print(etel) # ['pizza', 'tészta', 'hotdog']`
             }
         ]
       },
       {
         id: "lesson-3-2",
-        title: "Tuple-ök",
+        title: "Lista Metódusok",
         content: [
             {
                 type: "paragraph",
-                text: "A tuple egy rendezett, de módosíthatatlan gyűjtemény. Kerek zárójelekkel hozzuk létre. Mivel nem módosítható, általában gyorsabb, mint a lista."
+                text: "A listáknak számos beépített metódusa van, amelyekkel módosíthatjuk őket."
             },
             {
                 type: "code",
-                code: `koordinatak = (10.0, 20.0)
-print(koordinatak[0]) # 10.0
+                code: `gyumolcsok = ["alma", "banán", "cseresznye"]
 
-# A következő sor hibát okozna:
-# koordinatak[0] = 15.0`
+# Elem hozzáadása a végéhez
+gyumolcsok.append("narancs")
+print(gyumolcsok)
+
+# Elem eltávolítása érték alapján
+gyumolcsok.remove("alma")
+print(gyumolcsok)
+
+# Elem beszúrása adott indexre
+gyumolcsok.insert(0, "eper")
+print(gyumolcsok)
+
+# Elem eltávolítása index alapján
+gyumolcsok.pop(1) # eltávolítja a 'banán'-t
+print(gyumolcsok)
+
+# Lista megfordítása
+gyumolcsok.reverse()
+print(gyumolcsok)
+
+# Lista rendezése
+gyumolcsok.sort()
+print(gyumolcsok)`
+            }
+        ]
+      },
+      {
+        id: "lesson-3-3",
+        title: "Ciklusok és Listák",
+        content: [
+            {
+                type: "paragraph",
+                text: "A `for` ciklus tökéletes arra, hogy egy lista minden elemén végigmenjünk és valamilyen műveletet végezzünk velük."
+            },
+            {
+                type: "code",
+                code: `szamok = [10, 20, 30, 40, 50]
+osszeg = 0
+
+for szam in szamok:
+    osszeg += szam
+
+print(f"A számok összege: {osszeg}") # A számok összege: 150`
             }
         ]
       },
@@ -307,15 +449,27 @@ print(koordinatak[0]) # 10.0
       },
        {
         id: "q-3-2",
-        text: "Mi a legfőbb különbség a lista és a tuple között?",
+        text: "Melyik metódus ad hozzá elemet egy lista végéhez?",
         options: [
-          { id: "opt1", text: "A listák csak számokat, a tuple-ök csak szöveget tárolhatnak." },
-          { id: "opt2", text: "A listák módosíthatók (mutable), a tuple-ök nem (immutable)." },
-          { id: "opt3", text: "A tuple-ök rendezettek, a listák nem." },
-          { id: "opt4", text: "Nincs különbség, csak a nevük más." },
+          { id: "opt1", text: "insert()" },
+          { id: "opt2", text: "add()" },
+          { id: "opt3", text: "push()" },
+          { id: "opt4", text: "append()" },
+        ],
+        correctOptionId: "opt4",
+        explanation: "Az `append()` metódus egy elemet ad hozzá a lista végéhez."
+      },
+       {
+        id: "q-3-3",
+        text: "Mi a `pop()` metódus feladata, ha nem adunk meg neki argumentumot?",
+        options: [
+          { id: "opt1", text: "Törli a lista első elemét." },
+          { id: "opt2", text: "Törli a lista utolsó elemét." },
+          { id: "opt3", text: "Törli az egész listát." },
+          { id: "opt4", text: "Hibát okoz." },
         ],
         correctOptionId: "opt2",
-        explanation: "A legfontosabb különbség, hogy a listák elemeit létrehozás után is meg lehet változtatni, hozzáadni, törölni, míg a tuple-ök állandóak."
+        explanation: "Ha a `pop()` metódusnak nem adunk meg indexet, alapértelmezetten az utolsó elemet veszi ki és törli a listából."
       }
     ]
   },
@@ -326,46 +480,90 @@ print(koordinatak[0]) # 10.0
     lessons: [
         {
             id: "lesson-4-1",
-            title: "Szótárak (Dictionaries)",
+            title: "Tuple-ök (Tuples)",
             content: [
                 {
                     type: "paragraph",
-                    text: "A szótár egy rendezetlen, módosítható és indexelt gyűjtemény. Kulcs:érték párokból áll. Kapcsos zárójelekkel hozzuk létre őket."
+                    text: "A tuple egy rendezett, de módosíthatatlan (immutable) gyűjtemény. Kerek zárójelekkel `()` hozzuk létre. Mivel nem módosítható, általában gyorsabb, mint a lista, és biztonságosabb az adatok integritásának megőrzésére."
                 },
                 {
                     type: "code",
-                    code: `auto = {
-      "marka": "Ford",
-      "modell": "Mustang",
-      "evjarat": 1964
-    }
-    print(auto)
-    
-    # Érték elérése kulcs alapján
-    print(auto["modell"]) # 'Mustang'
-    
-    # Érték módosítása
-    auto["evjarat"] = 2024
-    print(auto)`
+                    code: `koordinatak = (10.0, 20.0)
+print(koordinatak[0]) # 10.0
+
+# A következő sor hibát okozna, mert a tuple elemei nem módosíthatók:
+# koordinatak[0] = 15.0
+
+# A tuple-öket 'kicsomagolhatjuk' változókba
+x, y = koordinatak
+print(f"x: {x}, y: {y}")`
                 }
             ]
         },
         {
             id: "lesson-4-2",
+            title: "Szótárak (Dictionaries)",
+            content: [
+                {
+                    type: "paragraph",
+                    text: "A szótár egy rendezetlen, módosítható és indexelt gyűjtemény. Kulcs:érték párokból áll. Kapcsos zárójelekkel `{}` hozzuk létre őket. Minden kulcsnak egyedinek kell lennie."
+                },
+                {
+                    type: "code",
+                    code: `auto = {
+    "marka": "Ford",
+    "modell": "Mustang",
+    "evjarat": 1964
+}
+print(auto)
+    
+# Érték elérése kulcs alapján
+print(auto["modell"]) # 'Mustang'
+    
+# Érték módosítása
+auto["evjarat"] = 2024
+print(auto)
+
+# Új kulcs-érték pár hozzáadása
+auto["szin"] = "piros"
+print(auto)
+
+# Kulcsok, értékek vagy párok bejárása
+for kulcs in auto:
+    print(kulcs) # Kiírja a kulcsokat
+
+for ertek in auto.values():
+    print(ertek) # Kiírja az értékeket
+
+for kulcs, ertek in auto.items():
+    print(f"{kulcs}: {ertek}") # Kiírja a kulcs-érték párokat`
+                }
+            ]
+        },
+        {
+            id: "lesson-4-3",
             title: "Halmazok (Sets)",
             content: [
                 {
                     type: "paragraph",
-                    text: "A halmaz (set) egy rendezetlen és indexeletlen gyűjtemény, ami nem engedélyezi az ismétlődő elemeket. Kapcsos zárójelekkel hozzuk létre, mint a szótárat, de kulcs-érték párok nélkül."
+                    text: "A halmaz (set) egy rendezetlen és indexeletlen gyűjtemény, ami nem engedélyezi az ismétlődő elemeket. Kapcsos zárójelekkel `{}` hozzuk létre, mint a szótárat, de kulcs-érték párok nélkül. Különösen hasznos, ha egyedi elemeket akarunk tárolni, vagy halmazműveleteket (metszet, unió) szeretnénk végezni."
                 },
                 {
                     type: "code",
-                    code: `egyedi_szamok = {1, 2, 3, 2, 1}
-    print(egyedi_szamok) # {1, 2, 3}
+                    code: `egyedi_szamok = {1, 2, 3, 2, 1, 4}
+print(egyedi_szamok) # {1, 2, 3, 4}
     
-    # Elem hozzáadása
-    egyedi_szamok.add(4)
-    print(egyedi_szamok) # {1, 2, 3, 4}`
+# Elem hozzáadása
+egyedi_szamok.add(5)
+print(egyedi_szamok) # {1, 2, 3, 4, 5}
+
+# Elem eltávolítása (hibát dob, ha nincs benne)
+egyedi_szamok.remove(2) 
+print(egyedi_szamok)
+
+# Elem eltávolítása (nem dob hibát, ha nincs benne)
+egyedi_szamok.discard(10)
+print(egyedi_szamok)`
                 }
             ]
         }
@@ -393,7 +591,19 @@ print(koordinatak[0]) # 10.0
               { id: "opt4", text: "Halmaz (Set)" },
             ],
             correctOptionId: "opt4",
-            explanation: "A halmaz (set) definíció szerint egyedi elemeket tartalmaz."
+            explanation: "A halmaz (set) definíció szerint egyedi elemeket tartalmaz, és automatikusan kiszűri a duplikátumokat."
+        },
+        {
+            id: "q-4-3",
+            text: "Mi a legfőbb különbség a lista és a tuple között?",
+            options: [
+              { id: "opt1", text: "A listák csak számokat, a tuple-ök csak szöveget tárolhatnak." },
+              { id: "opt2", text: "A listák módosíthatók (mutable), a tuple-ök nem (immutable)." },
+              { id: "opt3", text: "A tuple-ök rendezetlenek, a listák rendezettek." },
+              { id: "opt4", text: "Nincs különbség, csak a nevük más." },
+            ],
+            correctOptionId: "opt2",
+            explanation: "A legfontosabb különbség, hogy a listák elemeit létrehozás után is meg lehet változtatni, hozzáadni, törölni, míg a tuple-ök állandóak."
         }
     ]
   },
@@ -404,33 +614,63 @@ print(koordinatak[0]) # 10.0
     lessons: [
       {
         id: "lesson-5-1",
-        title: "Függvények definiálása és hívása",
+        title: "Függvények Definiálása és Hívása",
         content: [
             {
                 type: "paragraph",
-                text: "A függvények újrafelhasználható kódblokkok, amelyek egy adott feladatot hajtanak végre. Egy függvényt a `def` kulcsszóval definiálhatsz. A függvények fogadhatnak argumentumokat (adatokat) és adhatnak vissza eredményt."
+                text: "A függvények újrafelhasználható kódblokkok, amelyek egy adott feladatot hajtanak végre. Egy függvényt a `def` kulcsszóval definiálhatsz. A kód ismétlésének elkerülésére és a program strukturálására szolgálnak."
             },
             {
                 type: "code",
-                code: `# Egyszerű függvény
-def udvozol(nev):
-    print(f"Szia, {nev}!")
+                code: `# Egyszerű függvény, ami nem fogad argumentumot
+def udvozlet():
+    print("Helló a függvényemből!")
 
 # Függvény hívása
-udvozol("Aliz")
+udvozlet()`
+            },
+            {
+              type: "paragraph",
+              text: "A függvények fogadhatnak bemeneti adatokat, ezeket paramétereknek (vagy argumentumoknak) nevezzük."
+            },
+            {
+              type: "code",
+              code: `# Függvény, ami egy paramétert fogad
+def udvozol_nevvel(nev):
+    print(f"Szia, {nev}!")
 
-# Függvény, ami visszatér egy értékkel
-def osszead(a, b):
-    return a + b
-
-eredmeny = osszead(5, 3)
-print(eredmeny) # 8`
+# Függvény hívása argumentummal
+udvozol_nevvel("Aliz")
+udvozol_nevvel("Béla")`
             }
         ]
       },
       {
         id: "lesson-5-2",
-        title: "Függvény argumentumok",
+        title: "Visszatérési Értékek",
+        content: [
+          {
+            type: "paragraph",
+            text: "A függvények nem csak műveleteket végezhetnek, hanem eredményt is visszaadhatnak a hívás helyére. Ezt a `return` kulcsszóval tehetjük meg. Ha egy függvény eléri a `return` utasítást, azonnal befejezi a futását és visszaadja az értéket."
+          },
+          {
+            type: "code",
+            code: `# Függvény, ami visszatér egy értékkel
+def osszead(a, b):
+    return a + b
+
+eredmeny = osszead(5, 3)
+print(eredmeny) # 8
+
+# A visszatérési értéket közvetlenül is felhasználhatjuk
+if osszead(10, 2) > 10:
+    print("Az összeg nagyobb, mint 10.")`
+          }
+        ]
+      },
+      {
+        id: "lesson-5-3",
+        title: "Argumentumok Típusai",
         content: [
             {
                 type: "paragraph",
@@ -445,7 +685,7 @@ def udvozol(nev="Világ"):
 udvozol("Péter") # Szia, Péter!
 udvozol()      # Szia, Világ!
 
-# Kulcsszavas argumentumok
+# Kulcsszavas argumentumok (a sorrend nem számít)
 def teljes_nev(keresztnev, vezeteknev):
     print(f"{vezeteknev} {keresztnev}")
 
@@ -478,6 +718,18 @@ teljes_nev(vezeteknev="Kovács", keresztnev="Anna")`
         ],
         correctOptionId: "opt3",
         explanation: "A `return` utasítás kilép a függvényből, és opcionálisan visszaad egy értéket a hívó félnek."
+      },
+      {
+        id: "q-5-3",
+        text: "Mi történik, ha egy alapértelmezett argumentummal rendelkező függvényt anélkül hívunk meg, hogy értéket adnánk neki?",
+        options: [
+          { id: "opt1", text: "A program hibát jelez." },
+          { id: "opt2", text: "A függvény `None` értéket használ." },
+          { id: "opt3", text: "A függvény az előre megadott alapértelmezett értéket használja." },
+          { id: "opt4", text: "A függvény üres stringet használ." },
+        ],
+        correctOptionId: "opt3",
+        explanation: "Az alapértelmezett argumentumok lényege, hogy ha nem adunk meg értéket a híváskor, a definíciónál megadott alapértelmezett érték kerül felhasználásra."
       }
     ]
   },
@@ -488,7 +740,7 @@ teljes_nev(vezeteknev="Kovács", keresztnev="Anna")`
     lessons: [
         {
             id: "lesson-6-1",
-            title: "Modulok használata",
+            title: "Modulok Használata",
             content: [
                 {
                     type: "paragraph",
@@ -515,7 +767,35 @@ print(random.randint(1, 10)) # Véletlen egész szám 1 és 10 között`
         },
         {
             id: "lesson-6-2",
-            title: "Saját modulok készítése",
+            title: "Importálási Módok",
+            content: [
+                {
+                    type: "paragraph",
+                    text: "Többféleképpen importálhatunk. Importálhatjuk az egész modult, adhatunk neki egy rövidebb nevet (aliast), vagy importálhatjuk csak a szükséges részeket."
+                },
+                {
+                    type: "code",
+                    code: `# 1. Teljes modul importálása
+import random
+print(random.randint(1, 5))
+
+# 2. Modul importálása más néven (alias)
+import random as r
+print(r.randint(1, 5))
+
+# 3. Csak egy konkrét függvény importálása a modulból
+from random import randint
+print(randint(1, 5)) # Nem kell a 'random.' előtag
+
+# 4. A modul összes elemének importálása (nem ajánlott, mert névütközést okozhat)
+from random import * 
+print(choice(["fej", "írás"]))`
+                }
+            ]
+        },
+        {
+            id: "lesson-6-3",
+            title: "Saját Modulok Készítése",
             content: [
                 {
                     type: "paragraph",
@@ -524,19 +804,24 @@ print(random.randint(1, 10)) # Véletlen egész szám 1 és 10 között`
                 {
                     type: "code",
                     code: `# seged.py
+
 def koszon():
-    print("Szia a saját modulomból!")`
+    print("Szia a saját modulomból!")
+
+PI = 3.14`
                 },
                 {
                     type: "paragraph",
-                    text: "Akkor egy másik fájlban, ami ugyanabban a mappában van, importálhatod és használhatod a `koszon` függvényt."
+                    text: "Akkor egy másik fájlban, ami ugyanabban a mappában van, importálhatod és használhatod a `koszon` függvényt és a `PI` változót."
                 },
                 {
                     type: "code",
                     code: `# foprogram.py
 import seged
 
-seged.koszon() # Szia a saját modulomból!`
+seged.koszon() # Szia a saját modulomból!
+terulet = seged.PI * (10**2)
+print(terulet)`
                 }
             ]
         }
@@ -564,7 +849,19 @@ seged.koszon() # Szia a saját modulomból!`
                 { id: "opt4", text: "import math.pi" },
             ],
             correctOptionId: "opt2",
-            explanation: "A `from <modul> import <elem>` szintaxissal egy modulból specifikus részeket importálhatunk."
+            explanation: "A `from <modul> import <elem>` szintaxissal egy modulból specifikus részeket importálhatunk, így nem kell a modul nevét használni a hivatkozáskor."
+        },
+        {
+            id: "q-6-3",
+            text: "Mire jó az `as` kulcsszó importáláskor?",
+            options: [
+                { id: "opt1", text: "Csak bizonyos típusú moduloknál használható." },
+                { id: "opt2", text: "Lehetővé teszi, hogy egy modulnak rövidebb, kényelmesebb nevet (aliast) adjunk." },
+                { id: "opt3", text: "A modul egy függvényét futtatja importáláskor." },
+                { id: "opt4", text: "Semmire, ez nem valós Python kulcsszó." },
+            ],
+            correctOptionId: "opt2",
+            explanation: "Az aliasok, pl. `import math as m`, rövidebbé és olvashatóbbá tehetik a kódot, különösen hosszú modulnevek esetén."
         }
     ]
   },
@@ -584,7 +881,8 @@ seged.koszon() # Szia a saját modulomból!`
                 {
                     type: "code",
                     code: `try:
-    szam = int(input("Adj meg egy számot: "))
+    szam_str = input("Adj meg egy számot: ")
+    szam = int(szam_str)
     print(f"A szám négyzete: {szam ** 2}")
 except ValueError:
     print("Hoppá! Ez nem egy érvényes szám volt.")`
@@ -597,6 +895,28 @@ except ValueError:
         },
         {
             id: "lesson-7-2",
+            title: "Több Except Blokk",
+            content: [
+              {
+                type: "paragraph",
+                text: "Egy `try` blokkhoz több `except` ágat is csatolhatunk, hogy különböző típusú hibákat külön kezeljünk."
+              },
+              {
+                type: "code",
+                code: `try:
+    szam1 = int(input("Adj meg egy számot: "))
+    szam2 = int(input("Adj meg egy másik számot: "))
+    eredmeny = szam1 / szam2
+    print(f"Az eredmény: {eredmeny}")
+except ValueError:
+    print("Csak számokat lehet megadni!")
+except ZeroDivisionError:
+    print("Nullával nem lehet osztani!")`
+              }
+            ]
+        },
+        {
+            id: "lesson-7-3",
             title: "Finally és Else",
             content: [
                 {
@@ -621,8 +941,8 @@ except IOError:
 else:
     print("A fájlba írás sikeres volt.")
 finally:
-    f.close()
-    print("A fájl bezárása megtörtént.")`
+    # f.close() # Itt hibát dobna, ha az open nem sikerült. A 'with' ezt jobban kezeli.
+    print("A 'finally' blokk mindig lefut.")`
                 }
             ]
         }
@@ -651,6 +971,18 @@ finally:
             ],
             correctOptionId: "opt2",
             explanation: "A `finally` blokk garantáltan lefut, ezért használjuk erőforrások (pl. fájlok) felszabadítására."
+        },
+        {
+            id: "q-7-3",
+            text: "Mikor fut le az `else` blokk egy `try-except` szerkezetben?",
+            options: [
+                { id: "opt1", text: "Mindig." },
+                { id: "opt2", text: "Soha." },
+                { id: "opt3", text: "Csak akkor, ha hiba történt a `try` blokkban." },
+                { id: "opt4", text: "Csak akkor, ha nem történt hiba a `try` blokkban." },
+            ],
+            correctOptionId: "opt4",
+            explanation: "Az `else` ág akkor hasznos, ha egy kódrészletet csak sikeres `try` végrehajtás esetén szeretnénk futtatni."
         }
     ]
   },
@@ -661,35 +993,39 @@ finally:
     lessons: [
         {
             id: "lesson-8-1",
-            title: "Fájlok olvasása",
+            title: "Fájlok Olvasása",
             content: [
                 {
                     type: "paragraph",
-                    text: "A fájlok olvasása az `open()` függvénnyel kezdődik. A legjobb gyakorlat a `with` utasítás használata, mert az automatikusan bezárja a fájlt, miután végeztünk vele."
+                    text: "A fájlok olvasása az `open()` függvénnyel kezdődik. A legjobb gyakorlat a `with` utasítás használata, mert az automatikusan bezárja a fájlt, miután végeztünk vele, még hiba esetén is."
                 },
                 {
                     type: "code",
                     code: `# Feltételezzük, hogy létezik egy 'vers.txt' a következő tartalommal:
-# "Az égen hold ragyog,
-# A földön béke honol."
+# Az égen hold ragyog,
+# A földön béke honol.
 
 with open('vers.txt', 'r', encoding='utf-8') as f:
     tartalom = f.read() # Az egész fájl olvasása egy stringbe
     print(tartalom)
 
 with open('vers.txt', 'r', encoding='utf-8') as f:
-    for sor in f: # Soronkénti olvasás
+    sorok = f.readlines() # A fájl sorainak olvasása egy listába
+    print(sorok)
+
+with open('vers.txt', 'r', encoding='utf-8') as f:
+    for sor in f: # Soronkénti olvasás, ez a leghatékonyabb nagy fájloknál
         print(sor.strip()) # .strip() eltávolítja a felesleges szóközöket és sortöréseket`
                 },
                 {
                     type: "paragraph",
-                    text: "Az `'r'` mód az olvasást jelöli. Az `encoding='utf-8'` fontos a magyar (és más nem angol) karakterek helyes kezeléséhez."
+                    text: "Az `'r'` mód az olvasást (read) jelöli. Az `encoding='utf-8'` fontos a magyar (és más nem angol) karakterek helyes kezeléséhez."
                 }
             ]
         },
         {
             id: "lesson-8-2",
-            title: "Fájlok írása",
+            title: "Fájlok Írása",
             content: [
                 {
                     type: "paragraph",
@@ -705,7 +1041,7 @@ with open('vers.txt', 'r', encoding='utf-8') as f:
                 },
                 {
                     type: "code",
-                    code: `# Fájl írása ('w' módban)
+                    code: `# Fájl írása ('w' módban) - Vigyázat, ez törli a fájl korábbi tartalmát!
 with open('naplo.txt', 'w', encoding='utf-8') as f:
     f.write("Ez az első bejegyzés.\\n")
 
@@ -754,31 +1090,65 @@ with open('naplo.txt', 'a', encoding='utf-8') as f:
         content: [
             {
                 type: "paragraph",
-                text: "Az osztály (class) egy tervrajz objektumok létrehozásához. Az objektumok (object/instance) az osztály konkrét példányai. Az osztályok tulajdonságokat (attributes) és metódusokat (methods) foglalnak magukba."
+                text: "Az objektum-orientált programozás (OOP) egy programozási paradigma, ami a valós világot próbálja modellezni objektumok segítségével. Az osztály (class) egy tervrajz objektumok létrehozásához. Az objektumok (object/instance) az osztály konkrét példányai. Az osztályok tulajdonságokat (attributes) és metódusokat (methods) foglalnak magukba."
             },
             {
                 type: "code",
                 code: `# Egy egyszerű 'Kutya' osztály definiálása
 class Kutya:
-    # Az inicializáló metódus, ami lefut, amikor létrehozunk egy objektumot
+    # Az inicializáló metódus (konstruktor), ami lefut, amikor létrehozunk egy objektumot
     def __init__(self, nev, kor):
-        self.nev = nev # Tulajdonság
+        self.nev = nev # Tulajdonság (attribute)
         self.kor = kor   # Tulajdonság
 
-    # Egy metódus
+    # Egy metódus (az objektum viselkedése)
     def ugat(self):
-        print("Vau!")
+        print(f"{self.nev} mondja: Vau!")
 
-# Objektum létrehozása (egy konkrét kutya)
-kutyus = Kutya("Bodri", 5)
+# Objektum létrehozása (egy konkrét kutya példányosítása)
+kutyus1 = Kutya("Bodri", 5)
+kutyus2 = Kutya("Fifi", 2)
 
 # Tulajdonságok elérése
-print(f"A kutya neve: {kutyus.nev}")
-print(f"A kutya kora: {kutyus.kor} év")
+print(f"Az első kutya neve: {kutyus1.nev}")
+print(f"A második kutya kora: {kutyus2.kor} év")
 
 # Metódus hívása
-kutyus.ugat()`
+kutyus1.ugat()
+kutyus2.ugat()`
             }
+        ]
+      },
+      {
+        id: "lesson-9-2",
+        title: "Az `__init__` és a `self`",
+        content: [
+          {
+            type: "paragraph",
+            text: "Az `__init__` egy speciális metódus, az úgynevezett konstruktor. Mindig lefut, amikor létrehozol egy új objektumot az osztályból. Az a feladata, hogy beállítsa az objektum kezdeti állapotát (a tulajdonságait)."
+          },
+          {
+            type: "paragraph",
+            text: "A `self` egy másik speciális kulcsszó. Az osztály metódusainak első paramétere mindig a `self`. Ez magára az objektumra hivatkozik, amelyiken a metódust meghívták. A `self` segítségével érhetjük el az objektum saját tulajdonságait és metódusait (pl. `self.nev`)."
+          },
+          {
+            type: "code",
+            code: `class Auto:
+    def __init__(self, marka, sebesseg=0):
+        self.marka = marka
+        self.sebesseg = sebesseg
+    
+    def gyorsit(self, ertek):
+        self.sebesseg += ertek
+        print(f"A(z) {self.marka} gyorsított, új sebessége: {self.sebesseg} km/h")
+        
+    def lassit(self, ertek):
+        self.sebesseg -= ertek
+        print(f"A(z) {self.marka} lassított, új sebessége: {self.sebesseg} km/h")
+
+trabant = Auto("Trabant", 20)
+trabant.gyorsit(10)`
+          }
         ]
       }
     ],
@@ -816,22 +1186,22 @@ kutyus.ugat()`
     lessons: [
         {
             id: "lesson-10-1",
-            title: "Öröklődés",
+            title: "Öröklődés Alapjai",
             content: [
                 {
                     type: "paragraph",
-                    text: "Az öröklődés lehetővé teszi, hogy egy új osztály (leszármazott, child class) örökölje egy meglévő osztály (szülő, parent class) tulajdonságait és metódusait. Ez elősegíti a kód újrafelhasználását."
+                    text: "Az öröklődés lehetővé teszi, hogy egy új osztály (leszármazott, child class) örökölje egy meglévő osztály (szülő, parent class) tulajdonságait és metódusait. Ez elősegíti a kód újrafelhasználását és egy 'is-a' (egyfajta) kapcsolatot hoz létre az osztályok között (pl. egy Kutya egyfajta Állat)."
                 },
                 {
                     type: "code",
-                    code: `class Allat:
+                    code: `class Allat: # Szülőosztály
     def __init__(self, nev):
         self.nev = nev
     
     def eszik(self):
         print(f"{self.nev} eszik.")
 
-class Kutya(Allat): # A Kutya örököl az Allat osztálytól
+class Kutya(Allat): # Leszármazott osztály (a Kutya örököl az Allat osztálytól)
     def ugat(self):
         print("Vau!")
 
@@ -843,24 +1213,31 @@ kutyus.ugat() # Saját metódus`
         },
         {
             id: "lesson-10-2",
-            title: "Felülírás (Overriding)",
+            title: "Metódusok Felülírása és a Super()",
             content: [
                 {
                     type: "paragraph",
-                    text: "A leszármazott osztályokban felülírhatjuk a szülőosztály metódusait, hogy azok specifikusan viselkedjenek. A `super()` függvénnyel hivatkozhatunk a szülőosztály metódusára."
+                    text: "A leszármazott osztályokban felülírhatjuk (override) a szülőosztály metódusait, hogy azok specifikusan viselkedjenek. A `super()` függvénnyel hivatkozhatunk a szülőosztály metódusára, ami lehetővé teszi, hogy kiegészítsük, ne pedig teljesen lecseréljük a szülő viselkedését."
                 },
                 {
                     type: "code",
-                    code: `class Madar(Allat):
+                    code: `class Allat:
+    def __init__(self, nev):
+        self.nev = nev
+    def hangot_ad(self):
+        print("Az állat hangot ad.")
+
+class Madar(Allat):
     def __init__(self, nev, szarnyfesztav):
-        super().__init__(nev) # A szülő __init__ metódusának hívása
+        super().__init__(nev) # A szülő __init__ metódusának hívása, hogy beállítsa a 'nev'-et
         self.szarnyfesztav = szarnyfesztav
 
-    def eszik(self): # Metódus felülírása
-        print(f"{self.nev} csipeget.")
+    def hangot_ad(self): # Metódus felülírása
+        super().hangot_ad() # A szülő metódusának meghívása
+        print(f"{self.nev} csiripel.")
 
 pityu = Madar("Pityu", 20)
-pityu.eszik() # A felülírt 'eszik' metódus hívódik meg`
+pityu.hangot_ad()`
                 }
             ]
         }
@@ -903,7 +1280,7 @@ pityu.eszik() # A felülírt 'eszik' metódus hívódik meg`
             content: [
                 {
                     type: "paragraph",
-                    text: "A 'list comprehensions' egy elegáns és tömör módja a listák létrehozásának. Gyakran egy `for` ciklus helyettesítésére használják."
+                    text: "A 'list comprehensions' egy elegáns és tömör módja a listák létrehozásának. Gyakran egy `for` ciklus helyettesítésére használják, olvashatóbbá és gyorsabbá téve a kódot."
                 },
                 {
                     type: "code",
@@ -930,11 +1307,11 @@ print(paros_negyzetek)`
         },
         {
             id: "lesson-11-2",
-            title: "Lambda függvények",
+            title: "Lambda Függvények",
             content: [
                 {
                     type: "paragraph",
-                    text: "A lambda függvény egy kicsi, névtelen függvény. Bármennyi argumentuma lehet, de csak egyetlen kifejezést tartalmazhat, aminek az értékével visszatér."
+                    text: "A lambda függvény egy kicsi, névtelen (név nélküli) függvény. Bármennyi argumentuma lehet, de csak egyetlen kifejezést tartalmazhat, aminek az értékével visszatér. Ideálisak rövid, egyszer használatos műveletekhez."
                 },
                 {
                     type: "code",
@@ -950,7 +1327,37 @@ print(duplaz_lambda(5)) # 10`
                 },
                 {
                     type: "paragraph",
-                    text: "Gyakran használják olyan helyeken, ahol egy egyszerű, egyszer használatos függvényre van szükség, például a `map` vagy `filter` függvények argumentumaként."
+                    text: "Gyakran használják olyan helyeken, ahol egy egyszerű, egyszer használatos függvényre van szükség, például a `map`, `filter` vagy `sorted` függvények argumentumaként."
+                }
+            ]
+        },
+         {
+            id: "lesson-11-3",
+            title: "Map és Filter",
+            content: [
+                {
+                    type: "paragraph",
+                    text: "Ezek a funkcionális programozásból ismert függvények, amelyekkel elegánsan dolgozhatunk fel adatsorozatokat, gyakran lambda függvényekkel kombinálva."
+                },
+                {
+                    type: "paragraph",
+                    text: "`map(függvény, lista)`: alkalmazza a `függvény`-t a `lista` minden elemére, és visszaad egy map objektumot az eredményekkel."
+                },
+                {
+                    type: "paragraph",
+                    text: "`filter(függvény, lista)`: visszaad egy filter objektumot a `lista` azon elemeivel, amelyekre a `függvény` igazat ad vissza."
+                },
+                {
+                    type: "code",
+                    code: `szamok = [1, 2, 3, 4, 5]
+
+# Map: duplázzuk meg minden elemet
+duplazottak = list(map(lambda x: x * 2, szamok))
+print(duplazottak) # [2, 4, 6, 8, 10]
+
+# Filter: tartsuk meg csak a páros számokat
+parosak = list(filter(lambda x: x % 2 == 0, szamok))
+print(parosak) # [2, 4]`
                 }
             ]
         }
@@ -979,6 +1386,18 @@ print(duplaz_lambda(5)) # 10`
             ],
             correctOptionId: "opt2",
             explanation: "A lambda függvények definíció szerint egyetlen kifejezésre korlátozódnak, ami egyben a visszatérési értékük is. Összetettebb logikához hagyományos `def` függvényt kell használni."
+        },
+        {
+            id: "q-11-3",
+            text: "Mire használható a `map` függvény?",
+            options: [
+                { id: "opt1", text: "Egy lista elemeinek szűrésére egy feltétel alapján." },
+                { id: "opt2", text: "Egy művelet végrehajtására egy lista minden egyes elemén." },
+                { id: "opt3", text: "Egy lista elemeinek egyetlen értékké redukálására." },
+                { id: "opt4", text: "Egy térkép megjelenítésére." },
+            ],
+            correctOptionId: "opt2",
+            explanation: "A `map` függvény egy függvényt és egy iterálható adatsort (pl. listát) vár, és végrehajtja a függvényt az adatsor minden elemén."
         }
     ]
   },
@@ -987,43 +1406,18 @@ print(duplaz_lambda(5)) # 10`
     title: "12. Haladó Témakörök II.",
     description: "Még mélyebb betekintés a Python világába.",
     lessons: [
+       
         {
             id: "lesson-12-1",
-            title: "Map, Filter, Reduce",
-            content: [
-                {
-                    type: "paragraph",
-                    text: "Ezek a funkcionális programozásból ismert függvények, amelyekkel elegánsan dolgozhatunk fel adatsorozatokat."
-                },
-                {
-                    type: "paragraph",
-                    text: "`map(függvény, lista)`: alkalmazza a `függvény`-t a `lista` minden elemére, és visszaad egy map objektumot az eredményekkel."
-                },
-                {
-                    type: "paragraph",
-                    text: "`filter(függvény, lista)`: visszaad egy filter objektumot a `lista` azon elemeivel, amelyekre a `függvény` igazat ad vissza."
-                },
-                {
-                    type: "code",
-                    code: `szamok = [1, 2, 3, 4, 5]
-
-# Map: duplázzuk meg minden elemet
-duplazottak = list(map(lambda x: x * 2, szamok))
-print(duplazottak) # [2, 4, 6, 8, 10]
-
-# Filter: tartsuk meg csak a páros számokat
-parosak = list(filter(lambda x: x % 2 == 0, szamok))
-print(parosak) # [2, 4]`
-                }
-            ]
-        },
-        {
-            id: "lesson-12-2",
             title: "Dekorátorok",
             content: [
                 {
                     type: "paragraph",
                     text: "A dekorátorok egy nagyon erős Python-eszköz. Lényegében olyan függvények, amelyek egy másik függvényt módosítanak vagy bővítenek ki anélkül, hogy annak a kódját véglegesen megváltoztatnák. A `@` szimbólummal használjuk őket."
+                },
+                {
+                  type: "paragraph",
+                  text: "Gyakori felhasználási területük például a naplózás, a futási idő mérése vagy a hozzáférés-szabályozás."
                 },
                 {
                     type: "code",
@@ -1045,23 +1439,44 @@ koszon()
 # A wrapper futott az eredeti függvény után.`
                 }
             ]
+        },
+        {
+            id: "lesson-12-2",
+            title: "Generátorok",
+            content: [
+              {
+                type: "paragraph",
+                text: "A generátorok speciális függvények, amelyek lehetővé teszik, hogy iterálható adatsorozatot hozzunk létre anélkül, hogy a teljes sorozatot egyszerre a memóriában kellene tárolnunk. Ez különösen nagy adathalmazok esetén hasznos. A `yield` kulcsszót használják a `return` helyett."
+              },
+              {
+                type: "paragraph",
+                text: "Minden alkalommal, amikor a generátor `yield`-hez ér, 'szünetelteti' a futását, visszaadja az értéket, és megjegyzi az állapotát. A következő híváskor onnan folytatja, ahol abbahagyta."
+              },
+              {
+                type: "code",
+                code: `def szam_generator(n):
+    print("Generátor indítása")
+    szam = 0
+    while szam < n:
+        yield szam
+        szam += 1
+    print("Generátor befejezése")
+
+# A generátor objektum létrehozása nem futtatja a kódot
+gen = szam_generator(3) 
+
+# A next() hívás futtatja a kódot a következő yield-ig
+print(next(gen)) # 0
+print(next(gen)) # 1
+print(next(gen)) # 2
+# A következő hívás StopIteration hibát dobna`
+              }
+            ]
         }
     ],
     quiz: [
         {
             id: "q-12-1",
-            text: "Mire használható a `map` függvény?",
-            options: [
-                { id: "opt1", text: "Egy lista elemeinek szűrésére egy feltétel alapján." },
-                { id: "opt2", text: "Egy művelet végrehajtására egy lista minden egyes elemén." },
-                { id: "opt3", text: "Egy lista elemeinek egyetlen értékké redukálására." },
-                { id: "opt4", text: "Egy térkép megjelenítésére." },
-            ],
-            correctOptionId: "opt2",
-            explanation: "A `map` függvény egy függvényt és egy iterálható adatsort (pl. listát) vár, és végrehajtja a függvényt az adatsor minden elemén."
-        },
-        {
-            id: "q-12-2",
             text: "Mi a dekorátorok szerepe a Pythonban?",
             options: [
                 { id: "opt1", text: "Szövegek díszítésére szolgálnak." },
@@ -1071,6 +1486,18 @@ koszon()
             ],
             correctOptionId: "opt2",
             explanation: "A dekorátorok egy haladó koncepció, amely a 'metaprogramozás' része. Lehetővé teszik, hogy 'becsomagoljunk' egy függvényt, és extra logikát adjunk hozzá annak végrehajtása előtt vagy után."
+        },
+        {
+            id: "q-12-2",
+            text: "Melyik kulcsszó tesz egy függvényt generátorrá?",
+            options: [
+                { id: "opt1", text: "return" },
+                { id: "opt2", text: "generate" },
+                { id: "opt3", text: "yield" },
+                { id: "opt4", text: "next" },
+            ],
+            correctOptionId: "opt3",
+            explanation: "A `yield` kulcsszó használatával a függvény generátorrá válik, ami értékeket ad vissza anélkül, hogy a teljes futását befejezné."
         }
     ]
   }

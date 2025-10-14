@@ -34,14 +34,22 @@ export function LessonView({
   const [key, setKey] = React.useState(lesson.id);
   const [difficulty, setDifficulty] = React.useState<Difficulty>("easy");
 
+  // This ref helps to prevent calling onComplete multiple times for the same task.
+  const isTaskCorrectlySolved = React.useRef(false);
+
   const handleTaskCorrect = () => {
-    if (!isCompleted) {
+    // Only call onComplete if the task has not been marked as solved before.
+    if (!isTaskCorrectlySolved.current) {
       onComplete();
+      isTaskCorrectlySolved.current = true;
     }
   };
 
   const generateNewTask = React.useCallback(async (isInitial = false) => {
     setIsGenerating(true);
+    // Reset the solved status for the new task
+    isTaskCorrectlySolved.current = false; 
+
     if (!isInitial) {
         setTask(null);
     }
@@ -59,7 +67,7 @@ export function LessonView({
         difficulty: difficulty,
       });
       setTask(generatedTask);
-      setKey(`${lesson.id}-${Date.now()}`); // Force re-mount of TaskChecker
+      setKey(`${lesson.id}-${difficulty}-${Date.now()}`); // Force re-mount of TaskChecker with new difficulty
     } catch (error) {
       console.error("Failed to generate task:", error);
       toast({
@@ -72,10 +80,21 @@ export function LessonView({
     }
   }, [lesson, toast, difficulty]);
   
+  // This useEffect will run when the lesson ID changes, to generate the first task.
   React.useEffect(() => {
-    setIsGenerating(true);
     generateNewTask(true);
-  }, [lesson.id, generateNewTask]);
+  }, [lesson.id]);
+  
+  // This useEffect will run when the user changes the difficulty.
+  // We use a separate effect to avoid re-triggering on initial render.
+  const isInitialMount = React.useRef(true);
+  React.useEffect(() => {
+    if (isInitialMount.current) {
+        isInitialMount.current = false;
+        return;
+    }
+    generateNewTask(false);
+  }, [difficulty]);
 
 
   return (
@@ -115,9 +134,6 @@ export function LessonView({
                     </SelectContent>
                 </Select>
             </div>
-            <Button onClick={() => generateNewTask(false)} disabled={isGenerating} variant="outline" size="lg" className="self-end">
-                {isGenerating ? "Generálás..." : "Új feladat kérése"}
-            </Button>
         </div>
 
 
