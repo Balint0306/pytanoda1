@@ -112,7 +112,7 @@ body {
 }
 
 .code-editor > textarea {
-    caret-color: #aeafad !important;
+    caret-color: #f0f0f0 !important;
 }
 
 .code-editor .prism-editor__textarea:focus,

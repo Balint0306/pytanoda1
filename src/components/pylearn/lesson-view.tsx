@@ -30,6 +30,12 @@ export function LessonView({
   const [isGenerating, setIsGenerating] = React.useState(true);
   const [key, setKey] = React.useState(lesson.id);
 
+  const handleTaskCorrect = () => {
+    if (!isCompleted) {
+      onComplete();
+    }
+  };
+
   const generateNewTask = React.useCallback(async () => {
     setIsGenerating(true);
     setTask(null);
@@ -76,8 +82,6 @@ export function LessonView({
           );
         }
         if (item.type === "code") {
-          // Note: The code block is no longer interactive, just for display.
-          // The interactive part is in TaskChecker.
           return (
             <div key={index} className="relative my-6">
               <pre className="bg-slate-900 text-white rounded-lg p-4 font-code text-sm overflow-x-auto">
@@ -97,7 +101,7 @@ export function LessonView({
             <Skeleton className="h-32 w-full" />
           </div>
         )}
-        {task && !isGenerating && <TaskChecker task={task} onTaskCorrect={onComplete} key={key} />}
+        {task && !isGenerating && <TaskChecker task={task} onTaskCorrect={handleTaskCorrect} key={key} />}
 
         <div className="flex items-center gap-4 mt-8">
             <Button onClick={generateNewTask} disabled={isGenerating} variant="outline" size="lg">
