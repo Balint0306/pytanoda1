@@ -55,8 +55,10 @@ export default function Home() {
   const handleNextLesson = () => {
     if (!activeItem || activeItem.type !== 'lesson') return;
   
+    // Lesson completion is now handled in LessonView, so we just check it
     if (!completedLessons.has(activeItem.itemId)) {
-      handleCompleteLesson(activeItem.itemId);
+      // This case should ideally not be hit if the button is disabled correctly
+      return;
     }
   
     const currentModuleIndex = pythonCourse.findIndex(m => m.id === activeItem.moduleId);
@@ -76,14 +78,15 @@ export default function Home() {
   };
 
   const handleQuizComplete = (quizId: string, score: number) => {
-    setCompletedQuizzes((prev) => new Set(prev).add(quizId));
     setQuizScores((prev) => ({ ...prev, [quizId]: score }));
 
-    // Move to next module's first lesson if quiz is passed
+    // Only mark quiz as completed and move on if score is 80% or higher
     if (score >= 80) {
+        setCompletedQuizzes((prev) => new Set(prev).add(quizId));
         const currentModuleIndex = pythonCourse.findIndex(m => m.id === quizId);
         if (currentModuleIndex > -1 && currentModuleIndex < pythonCourse.length - 1) {
             const nextModule = pythonCourse[currentModuleIndex + 1];
+            // Automatically move to the next module's first lesson
             setActiveItem({ type: 'lesson', moduleId: nextModule.id, itemId: nextModule.lessons[0].id });
         }
     }
