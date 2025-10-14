@@ -192,14 +192,13 @@ else:
           },
           {
             type: "paragraph",
-            text: "A `for` ciklust egy sorozat (például lista, tuple, dictionary, set vagy string) bejárására használjuk.",
+            text: "A `for` ciklust egy sorozat bejárására használjuk. Gyakran használják a `range()` függvénnyel, ami egy számsorozatot generál.",
           },
           {
             type: "code",
-            code: `# Egy for ciklus, ami egy listán iterál végig
-gyumolcsok = ["alma", "banán", "cseresznye"]
-for gyumolcs in gyumolcsok:
-    print(gyumolcs)`,
+            code: `# Egy for ciklus, ami 5-ször fut le (0-tól 4-ig)
+for i in range(5):
+    print(f"Ez a(z) {i+1}. kör a ciklusban.")`,
           },
           {
             type: "paragraph",
