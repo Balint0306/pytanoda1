@@ -65,7 +65,9 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
         setCode(newValue);
 
         setTimeout(() => {
-            input.selectionStart = input.selectionEnd = start + insertion.length + offset;
+            const newPosition = start + insertion.length + offset;
+            input.selectionStart = input.selectionEnd = newPosition;
+            input.focus();
         }, 0);
     }
     
@@ -77,20 +79,21 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
             const value = code;
             
             const textBeforeCursor = value.substring(0, start);
-            const lastWord = textBeforeCursor.split(/[\s\n]+/).pop() || '';
+            const lastWordMatch = textBeforeCursor.match(/\S+$/);
+            const lastWord = lastWordMatch ? lastWordMatch[0] : '';
 
             const snippets: Record<string, string> = {
                 "pri": "print()",
-                "def": "def ",
+                "def": "def ():",
                 "if": "if :",
-                "el": "elif :",
-                "els": "else:",
+                "elif": "elif :",
+                "else": "else:",
                 "for": "for  in :",
-                "whi": "while :",
-                "ret": "return ",
-                "imp": "import ",
-                "fro": "from ",
-                "cla": "class :",
+                "while": "while :",
+                "return": "return ",
+                "import": "import ",
+                "from": "from ",
+                "class": "class :",
             };
 
             if (snippets[lastWord]) {
@@ -100,10 +103,20 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
                 setCode(newValue);
                 
                 setTimeout(() => {
-                    // Place cursor inside brackets or before colon
-                    const cursorOffset = snippet.includes('()') ? -1 : (snippet.endsWith(':') || snippet.endsWith(' ') ? 0 : snippet.length);
+                    let cursorOffset = 0;
+                    if (snippet.includes('()')) {
+                        cursorOffset = -1;
+                    } else if (snippet.includes(' in :')) {
+                        cursorOffset = -5;
+                    } else if (snippet.endsWith(':')) {
+                         cursorOffset = -1;
+                    } else if (snippet.endsWith(' ')) {
+                        cursorOffset = 0;
+                    }
+
                     const finalCursorPos = startOfWord + snippet.length + cursorOffset;
                     input.selectionStart = input.selectionEnd = finalCursorPos;
+                    input.focus();
                 }, 0);
             } else {
                  insertText('    ');
@@ -129,7 +142,8 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
              const start = input.selectionStart;
              const value = code;
              const lineBefore = value.substring(0, start).split('\n').pop() || '';
-             const indentation = lineBefore.match(/^\s*/)?.[0] || '';
+             const indentationMatch = lineBefore.match(/^\s*/);
+             const indentation = indentationMatch ? indentationMatch[0] : '';
              
              if(lineBefore.trim().endsWith(':')) {
                  e.preventDefault();
