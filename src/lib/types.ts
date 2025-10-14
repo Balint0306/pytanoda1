@@ -35,14 +35,19 @@ export const TaskCheckResultSchema = z.object({
 export type TaskCheckResult = z.infer<typeof TaskCheckResultSchema>;
 
 // Task Generator
+export const DifficultySchema = z.enum(['easy', 'medium', 'hard']);
+export type Difficulty = z.infer<typeof DifficultySchema>;
+
+
 export const GenerateTaskInputSchema = z.object({
     lessonTitle: z.string().describe("A lecke címe, amihez a feladatot generálni kell."),
     lessonContent: z.string().describe("A lecke teljes tartalma markdown formátumban."),
+    difficulty: DifficultySchema.describe("A generálandó feladat nehézségi szintje (könnyű, közepes, nehéz)."),
 });
 export type GenerateTaskInput = z.infer<typeof GenerateTaskInputSchema>;
 
 export const GenerateTaskOutputSchema = z.object({
-    description: z.string().describe("Az új, generált feladat leírása. Legyen világos és a leckéhez kapcsolódó."),
-    initialCode: z.string().describe("A kezdő kód, amivel a diák elindulhat. Tartalmazhat kommenteket vagy egy alap kódrészletet."),
+    description: z.string().describe("Az új, generált feladat leírása. Legyen világos és a leckéhez kapcsolódó. A nehézségnek megfelelő komplexitású legyen."),
+    initialCode: z.string().describe("A kezdő kód, ami mindig egy üres string ('') kell, hogy legyen."),
 });
 export type GenerateTaskOutput = z.infer<typeof GenerateTaskOutputSchema>;

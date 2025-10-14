@@ -16,7 +16,7 @@ const prompt = ai.definePrompt({
   name: 'generateTaskPrompt',
   input: { schema: GenerateTaskInputSchema },
   output: { schema: GenerateTaskOutputSchema },
-  prompt: `Te egy tapasztalt Python oktató vagy a PyTanoda weboldalon. A feladatod, hogy egyedi, a tananyaghoz kapcsolódó programozási feladatokat hozz létre a diákok számára.
+  prompt: `Te egy tapasztalt Python oktató vagy a PyTanoda weboldalon. A feladatod, hogy egyedi, a tananyaghoz kapcsolódó programozási feladatokat hozz létre a diákok számára, a megadott nehézségi szinten.
 
 A diák a következő leckét tanulmányozza:
 - Cím: {{lessonTitle}}
@@ -25,16 +25,18 @@ A diák a következő leckét tanulmányozza:
 {{lessonContent}}
 ---
 
-Generálj egy új, egyedi programozási feladatot, ami szorosan kapcsolódik ehhez a leckéhez!
+A kért nehézségi szint: {{difficulty}}
 
-A feladatnak a következő részekből kell állnia:
-1.  **description**: Egy rövid, világos leírás arról, hogy mit kell a diáknak csinálnia. Legyen motiváló és egyértelmű.
-2.  **initialCode**: Egy Python kódrészlet, amivel a diák elkezdheti a munkát. Ez lehet egy komment, ami útmutatást ad, vagy egy részleges kód, amit ki kell egészítenie.
+Generálj egy új, egyedi programozási feladatot, ami szorosan kapcsolódik ehhez a leckéhez és megfelel a kért nehézségi szintnek!
 
-Fontos szempontok:
-- A feladat ne legyen túl egyszerű, de ne is legyen túlságosan bonyolult. Igazodjon a lecke szintjéhez.
-- A feladat legyen releváns és gyakorlatias, segítse a tanultak elmélyítését.
-- A válaszod kizárólag a kért JSON formátumban add meg!`,
+- **Könnyű (easy):** Egyszerű, egyértelmű feladat, ami 1-2 koncepciót kér számon a leckéből.
+- **Közepes (medium):** Összetettebb feladat, ami több koncepciót és egy kis algoritmikus gondolkodást igényel.
+- **Nehéz (hard):** Komplex, életszerű probléma, ami a leckében tanultak kreatív alkalmazását igényli, több lépésből áll, és több feltételt is tartalmazhat (hasonlóan egy komplex webshop kedvezményrendszeréhez vagy egy játék logikájához).
+
+A feladat leírásának (description) világosnak és egyértelműnek kell lennie.
+A kezdő kódnak (initialCode) **mindig egy üres stringnek ("") kell lennie**, hogy a diáknak mindent magának kelljen beírnia.
+
+A válaszod kizárólag a kért JSON formátumban add meg!`,
 });
 
 const generateTaskFlow = ai.defineFlow(
@@ -45,6 +47,15 @@ const generateTaskFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await prompt(input);
-    return output!;
+    if (output) {
+      // Biztosítjuk, hogy az initialCode mindig üres legyen.
+      output.initialCode = '';
+      return output;
+    }
+    // Ha az output valamiért null, egy fallback értéket adunk vissza.
+    return {
+      description: 'Hiba történt a feladat generálása közben. Kérlek, próbáld újra!',
+      initialCode: '',
+    };
   }
 );
