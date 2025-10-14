@@ -8,16 +8,41 @@ import { checkTask } from "@/ai/flows/task-check-flow";
 import { type TaskCheckResult } from "@/lib/types";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { cn } from "@/lib/utils";
+import Editor from "react-simple-code-editor";
+import { highlight, languages } from "prismjs";
+import "prismjs/components/prism-python";
+import "prismjs/themes/prism-tomorrow.css"; // Import a theme
 
 interface TaskCheckerProps {
     task: LessonTask;
     onTaskCorrect: () => void;
 }
 
+const pythonKeywords = [
+    "False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue",
+    "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import",
+    "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while",
+    "with", "yield"
+];
+const pythonBuiltins = [
+    "abs", "all", "any", "ascii", "bin", "bool", "bytearray", "bytes", "callable", "chr",
+    "classmethod", "compile", "complex", "delattr", "dict", "dir", "divmod", "enumerate",
+    "eval", "exec", "filter", "float", "format", "frozenset", "getattr", "globals", "hasattr",
+    "hash", "help", "hex", "id", "input", "int", "isinstance", "issubclass", "iter", "len",
+    "list", "locals", "map", "max", "memoryview", "min", "next", "object", "oct", "open",
+    "ord", "pow", "print", "property", "range", "repr", "reversed", "round", "set", "setattr",
+    "slice", "sorted", "staticmethod", "str", "sum", "super", "tuple", "type", "vars", "zip",
+    "__import__"
+];
+const allSuggestions = [...pythonKeywords, ...pythonBuiltins];
+
 export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
     const [code, setCode] = useState(task.initialCode);
     const [result, setResult] = useState<TaskCheckResult | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [suggestions, setSuggestions] = useState<string[]>([]);
+    const editorRef = React.useRef<any>(null);
+
 
     useEffect(() => {
         setCode(task.initialCode);
@@ -48,6 +73,53 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
         }
     };
 
+    const handleValueChange = (newCode: string) => {
+        setCode(newCode);
+        const currentWord = newCode.slice(newCode.lastIndexOf(' ') + 1);
+        if (currentWord) {
+            const newSuggestions = allSuggestions.filter(s => s.startsWith(currentWord));
+            setSuggestions(newSuggestions.slice(0, 5));
+        } else {
+            setSuggestions([]);
+        }
+    };
+    
+    const applySuggestion = (suggestion: string) => {
+        const lastSpaceIndex = code.lastIndexOf(' ');
+        const newCode = code.slice(0, lastSpaceIndex + 1) + suggestion + ' ';
+        setCode(newCode);
+        setSuggestions([]);
+        editorRef.current._input.focus();
+    };
+
+    const insertChar = (charPair: string) => {
+        if (!editorRef.current) return;
+        const input = editorRef.current._input as HTMLTextAreaElement;
+        const start = input.selectionStart;
+        const end = input.selectionEnd;
+        const value = code;
+
+        const newValue = value.substring(0, start) + charPair[0] + value.substring(start, end) + charPair[1] + value.substring(end);
+        setCode(newValue);
+
+        setTimeout(() => {
+            input.selectionStart = input.selectionEnd = start + 1;
+        }, 0);
+    }
+    
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.key === '(') {
+            e.preventDefault();
+            insertChar('()');
+        } else if (e.key === '"') {
+            e.preventDefault();
+            insertChar('""');
+        } else if (e.key === "'") {
+            e.preventDefault();
+            insertChar("''");
+        }
+    }
+
 
     return (
         <div className="border bg-card text-card-foreground rounded-xl shadow-md">
@@ -58,16 +130,27 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
                 </h3>
                 <p className="text-muted-foreground mt-2">{task.description}</p>
             </div>
-            <div className="px-6 pb-6">
-                 <div className="relative">
-                    <textarea
+            <div className="px-6 pb-6 relative">
+                 <div className="code-editor" onKeyDown={handleKeyDown}>
+                    <Editor
+                        ref={editorRef}
                         value={code}
-                        onChange={(e) => setCode(e.target.value)}
-                        placeholder="Írd ide a megoldásodat..."
-                        className="w-full h-48 p-4 font-code text-base bg-slate-900 text-white rounded-lg border-slate-700 focus-visible:ring-primary resize-none"
+                        onValueChange={handleValueChange}
+                        highlight={(code) => highlight(code, languages.python, 'python')}
+                        padding={16}
                         disabled={isLoading}
+                        className="min-h-[192px]"
                     />
                  </div>
+                 {suggestions.length > 0 && (
+                    <div className="absolute z-10 bg-slate-700 border border-slate-600 rounded-md shadow-lg mt-1 p-1">
+                        {suggestions.map((s, i) => (
+                            <div key={i} onMouseDown={(e) => { e.preventDefault(); applySuggestion(s); }} className="px-3 py-1 cursor-pointer hover:bg-slate-600 rounded-sm text-white text-sm">
+                                {s}
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
             
             {result && (
