@@ -54,18 +54,18 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
         }
     };
     
-    const insertChar = (charPair: string) => {
+    const insertText = (insertion: string, offset = 0) => {
         if (!editorRef.current) return;
         const input = editorRef.current._input as HTMLTextAreaElement;
         const start = input.selectionStart;
         const end = input.selectionEnd;
         const value = code;
 
-        const newValue = value.substring(0, start) + charPair[0] + value.substring(start, end) + charPair[1] + value.substring(end);
+        const newValue = value.substring(0, start) + insertion + value.substring(end);
         setCode(newValue);
 
         setTimeout(() => {
-            input.selectionStart = input.selectionEnd = start + 1;
+            input.selectionStart = input.selectionEnd = start + insertion.length + offset;
         }, 0);
     }
     
@@ -74,25 +74,70 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
             e.preventDefault();
             const input = editorRef.current._input as HTMLTextAreaElement;
             const start = input.selectionStart;
-            const end = input.selectionEnd;
             const value = code;
             
-            const newValue = value.substring(0, start) + '    ' + value.substring(end);
-            setCode(newValue);
+            const textBeforeCursor = value.substring(0, start);
+            const lastWord = textBeforeCursor.split(/[\s\n]+/).pop() || '';
 
-            setTimeout(() => {
-                input.selectionStart = input.selectionEnd = start + 4;
-            }, 0);
+            const snippets: Record<string, string> = {
+                "pri": "print()",
+                "def": "def ",
+                "if": "if :",
+                "el": "elif :",
+                "els": "else:",
+                "for": "for  in :",
+                "whi": "while :",
+                "ret": "return ",
+                "imp": "import ",
+                "fro": "from ",
+                "cla": "class :",
+            };
+
+            if (snippets[lastWord]) {
+                const snippet = snippets[lastWord];
+                const startOfWord = start - lastWord.length;
+                const newValue = value.substring(0, startOfWord) + snippet + value.substring(start);
+                setCode(newValue);
+                
+                setTimeout(() => {
+                    // Place cursor inside brackets or before colon
+                    const cursorOffset = snippet.includes('()') ? -1 : (snippet.endsWith(':') || snippet.endsWith(' ') ? 0 : snippet.length);
+                    const finalCursorPos = startOfWord + snippet.length + cursorOffset;
+                    input.selectionStart = input.selectionEnd = finalCursorPos;
+                }, 0);
+            } else {
+                 insertText('    ');
+            }
 
         } else if (e.key === '(') {
             e.preventDefault();
-            insertChar('()');
+            insertText('()', -1);
         } else if (e.key === '"') {
             e.preventDefault();
-            insertChar('""');
+            insertText('""', -1);
         } else if (e.key === "'") {
             e.preventDefault();
-            insertChar("''");
+            insertText("''", -1);
+        } else if (e.key === '[') {
+            e.preventDefault();
+            insertText("[]", -1);
+        } else if (e.key === '{') {
+            e.preventDefault();
+            insertText("{}", -1);
+        } else if (e.key === 'Enter') {
+             const input = editorRef.current._input as HTMLTextAreaElement;
+             const start = input.selectionStart;
+             const value = code;
+             const lineBefore = value.substring(0, start).split('\n').pop() || '';
+             const indentation = lineBefore.match(/^\s*/)?.[0] || '';
+             
+             if(lineBefore.trim().endsWith(':')) {
+                 e.preventDefault();
+                 insertText('\n' + indentation + '    ');
+             } else if (indentation) {
+                 e.preventDefault();
+                 insertText('\n' + indentation);
+             }
         }
     }
 
