@@ -4,19 +4,18 @@ import type { Lesson } from "@/lib/courses";
 import { Button } from "@/components/ui/button";
 import { Check, Code, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { TaskChecker } from "./task-checker";
 
 interface LessonViewProps {
   lesson: Lesson;
   isCompleted: boolean;
   onComplete: () => void;
-  onPractice: (code: string) => void;
 }
 
 export function LessonView({
   lesson,
   isCompleted,
   onComplete,
-  onPractice,
 }: LessonViewProps) {
   const { toast } = useToast();
 
@@ -24,7 +23,7 @@ export function LessonView({
     navigator.clipboard.writeText(code);
     toast({
       title: "Vágólapra másolva!",
-      description: "Most már beillesztheted a kódot a játszótérre.",
+      description: "A kód sikeresen a vágólapra került.",
     });
   };
 
@@ -49,14 +48,6 @@ export function LessonView({
                   variant="ghost"
                   size="sm"
                   className="text-white hover:bg-slate-700 h-8 px-2"
-                  onClick={() => onPractice(item.code)}
-                >
-                  <Code className="mr-2 h-4 w-4" /> Gyakorlás
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-white hover:bg-slate-700 h-8 px-2"
                   onClick={() => handleCopy(item.code)}
                 >
                   <Copy className="mr-2 h-4 w-4" /> Másolás
@@ -67,6 +58,10 @@ export function LessonView({
         }
         return null;
       })}
+      
+      <div className="mt-12 not-prose">
+        <TaskChecker task={lesson.task} onTaskCorrect={onComplete} />
+      </div>
 
       <div className="mt-12">
         <Button
@@ -80,9 +75,12 @@ export function LessonView({
               <Check className="mr-2" /> Befejezve
             </>
           ) : (
-            "Megjelölés befejezettként"
+            "Lecke befejezése (manuális)"
           )}
         </Button>
+         <p className="text-sm text-muted-foreground mt-2">
+            A lecke automatikusan befejezettnek minősül, ha helyesen oldod meg a feladatot.
+         </p>
       </div>
     </div>
   );
