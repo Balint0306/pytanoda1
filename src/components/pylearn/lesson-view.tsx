@@ -2,22 +2,33 @@
 
 import type { Lesson } from "@/lib/courses";
 import { Button } from "@/components/ui/button";
-import { Check, Code, Copy } from "lucide-react";
+import { Check, Code, Copy, ArrowRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { TaskChecker } from "./task-checker";
+import { generateTask } from "@/ai/flows/generate-task-flow";
+import * as React from "react";
+import { Skeleton } from "../ui/skeleton";
+import { type LessonTask } from "@/lib/courses";
 
 interface LessonViewProps {
   lesson: Lesson;
   isCompleted: boolean;
   onComplete: () => void;
+  onNextLesson: () => void;
+  isLastLessonInModule: boolean;
 }
 
 export function LessonView({
   lesson,
   isCompleted,
   onComplete,
+onNextLesson,
+isLastLessonInModule
 }: LessonViewProps) {
   const { toast } = useToast();
+  const [generatedTask, setGeneratedTask] = React.useState<LessonTask | null>(null);
+  const [isGenerating, setIsGenerating] = React.useState(false);
+
 
   const handleCopy = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -26,6 +37,28 @@ export function LessonView({
       description: "A kód sikeresen a vágólapra került.",
     });
   };
+
+  const handleGenerateTask = async () => {
+    setIsGenerating(true);
+    setGeneratedTask(null);
+    try {
+        const lessonContent = lesson.content.map(c => c.type === 'paragraph' ? c.text : `\`\`\`python\n${c.code}\n\`\`\``).join('\n');
+        const task = await generateTask({
+            lessonTitle: lesson.title,
+            lessonContent: lessonContent,
+        });
+        setGeneratedTask(task);
+    } catch (error) {
+        console.error("Failed to generate task:", error);
+        toast({
+            variant: "destructive",
+            title: "Hiba történt!",
+            description: "Nem sikerült új feladatot generálni. Kérlek, próbáld újra."
+        });
+    } finally {
+        setIsGenerating(false);
+    }
+  }
 
   return (
     <div className="prose prose-lg max-w-none dark:prose-invert">
@@ -60,12 +93,25 @@ export function LessonView({
       })}
       
       <div className="mt-12 not-prose">
-        <TaskChecker task={lesson.task} onTaskCorrect={onComplete} />
+        {isGenerating && (
+            <div className="border bg-card text-card-foreground rounded-xl shadow-md p-6">
+                <Skeleton className="h-8 w-1/3 mb-4" />
+                <Skeleton className="h-4 w-full mb-6" />
+                <Skeleton className="h-32 w-full" />
+            </div>
+        )}
+        {generatedTask && <TaskChecker task={generatedTask} onTaskCorrect={onComplete} key={generatedTask.description} />}
+        
+        <div className="flex items-center gap-4 mt-8">
+            <Button onClick={handleGenerateTask} disabled={isGenerating} variant="outline" size="lg">
+                {isGenerating ? "Generálás..." : "Új feladat generálása"}
+            </Button>
+            <Button onClick={onNextLesson} size="lg" variant="accent">
+                <span>{isLastLessonInModule ? 'Tovább a kvízre' : 'Következő lecke'}</span>
+                <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+        </div>
       </div>
-
-       <p className="text-sm text-muted-foreground mt-4 not-prose">
-          A lecke automatikusan befejezettnek minősül, ha helyesen oldod meg a fenti feladatot.
-       </p>
     </div>
   );
 }

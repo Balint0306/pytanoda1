@@ -45,12 +45,48 @@ export default function Home() {
   };
 
   const handleCompleteLesson = (lessonId: string) => {
-    setCompletedLessons((prev) => new Set(prev).add(lessonId));
+    setCompletedLessons((prev) => {
+      const newSet = new Set(prev);
+      newSet.add(lessonId);
+      return newSet;
+    });
+  };
+  
+  const handleNextLesson = () => {
+    if (!activeItem || activeItem.type !== 'lesson') return;
+  
+    if (!completedLessons.has(activeItem.itemId)) {
+      handleCompleteLesson(activeItem.itemId);
+    }
+  
+    const currentModuleIndex = pythonCourse.findIndex(m => m.id === activeItem.moduleId);
+    if (currentModuleIndex === -1) return;
+  
+    const currentModule = pythonCourse[currentModuleIndex];
+    const currentLessonIndex = currentModule.lessons.findIndex(l => l.id === activeItem.itemId);
+  
+    // If it's not the last lesson in the module, go to the next lesson
+    if (currentLessonIndex < currentModule.lessons.length - 1) {
+      const nextLesson = currentModule.lessons[currentLessonIndex + 1];
+      setActiveItem({ type: 'lesson', moduleId: currentModule.id, itemId: nextLesson.id });
+    } else {
+      // If it is the last lesson, go to the quiz
+      setActiveItem({ type: 'quiz', moduleId: currentModule.id, itemId: currentModule.id });
+    }
   };
 
   const handleQuizComplete = (quizId: string, score: number) => {
     setCompletedQuizzes((prev) => new Set(prev).add(quizId));
     setQuizScores((prev) => ({ ...prev, [quizId]: score }));
+
+    // Move to next module's first lesson if quiz is passed
+    if (score >= 80) {
+        const currentModuleIndex = pythonCourse.findIndex(m => m.id === quizId);
+        if (currentModuleIndex > -1 && currentModuleIndex < pythonCourse.length - 1) {
+            const nextModule = pythonCourse[currentModuleIndex + 1];
+            setActiveItem({ type: 'lesson', moduleId: nextModule.id, itemId: nextModule.lessons[0].id });
+        }
+    }
   };
 
   const getActiveContent = (): {
@@ -88,7 +124,8 @@ export default function Home() {
         </div>
       );
     }
-
+    
+    const isLastLessonInModule = lesson ? module.lessons[module.lessons.length - 1].id === lesson.id : false;
     const isLessonCompleted =
       lesson?.id ? completedLessons.has(lesson.id) : false;
 
@@ -110,6 +147,8 @@ export default function Home() {
                     lesson={lesson}
                     isCompleted={isLessonCompleted}
                     onComplete={() => handleCompleteLesson(lesson.id)}
+                    onNextLesson={handleNextLesson}
+                    isLastLessonInModule={isLastLessonInModule}
                   />
                 )}
                 {quiz && (

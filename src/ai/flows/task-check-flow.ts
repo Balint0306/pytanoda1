@@ -30,16 +30,9 @@ A diák megoldása:
 \`\`\`
 ---
 
-A helyes mintamegoldás:
----
-\`\`\`python
-{{solution}}
-\`\`\`
----
-
 Elemezd a diák megoldását! 
 
-1.  Határozd meg, hogy a kód helyesen oldja-e meg a feladatot. A megoldásnak nem kell szó szerint megegyeznie a mintamegoldással, de funkcionálisan ugyanazt az eredményt kell produkálnia. A változónevek eltérhetnek.
+1.  Határozd meg, hogy a kód helyesen oldja-e meg a feladatot funkcionálisan. A megoldásnak nem kell szó szerint tökéletesnek lennie, de a feladat célját el kell érnie.
 2.  Adj rövid, de informatív visszajelzést magyarul!
     - Ha a megoldás helyes, dicsérd meg a diákot (pl. "Szép munka!", "Tökéletes megoldás!").
     - Ha a megoldás hibás vagy hiányos, udvariasan jelezd a problémát, és adj egy tippet, ami a helyes irányba tereli, de ne add meg a teljes megoldást. (pl. "Majdnem jó! Nézd meg, hogyan lehet egy változó értékét kiíratni.", "Jó az irány, de a ciklusnak nem a megfelelő tartományban kell futnia.").

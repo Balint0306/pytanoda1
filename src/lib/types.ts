@@ -24,7 +24,6 @@ export type ChatOutput = z.infer<typeof ChatOutputSchema>;
 export const TaskCheckInputSchema = z.object({
   taskDescription: z.string().describe("A feladat leírása, amit a felhasználónak meg kell oldania."),
   userCode: z.string().describe("A felhasználó által beküldött Python kód."),
-  solution: z.string().describe("A feladat mintamegoldása."),
 });
 export type TaskCheckInput = z.infer<typeof TaskCheckInputSchema>;
 
@@ -34,3 +33,16 @@ export const TaskCheckResultSchema = z.object({
   feedback: z.string().describe("Részletes, konstruktív visszajelzés a felhasználónak a kódjáról. Dicsérd meg, ha jó, és adj tippeket, ha javítani kell."),
 });
 export type TaskCheckResult = z.infer<typeof TaskCheckResultSchema>;
+
+// Task Generator
+export const GenerateTaskInputSchema = z.object({
+    lessonTitle: z.string().describe("A lecke címe, amihez a feladatot generálni kell."),
+    lessonContent: z.string().describe("A lecke teljes tartalma markdown formátumban."),
+});
+export type GenerateTaskInput = z.infer<typeof GenerateTaskInputSchema>;
+
+export const GenerateTaskOutputSchema = z.object({
+    description: z.string().describe("Az új, generált feladat leírása. Legyen világos és a leckéhez kapcsolódó."),
+    initialCode: z.string().describe("A kezdő kód, amivel a diák elindulhat. Tartalmazhat kommenteket vagy egy alap kódrészletet."),
+});
+export type GenerateTaskOutput = z.infer<typeof GenerateTaskOutputSchema>;
