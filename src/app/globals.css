@@ -88,6 +88,18 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+  .prose p {
+    @apply my-4;
+  }
+  .prose ul, .prose ol {
+    @apply my-4;
+  }
+  .prose li {
+    @apply my-2;
+  }
+  .prose li p {
+    @apply my-2;
+  }
 }
 
 /* Custom styles for the code editor to look like VS Code */
