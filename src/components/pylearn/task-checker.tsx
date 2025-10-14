@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -12,6 +13,7 @@ import { cn } from "@/lib/utils";
 import Editor from "react-simple-code-editor";
 import { highlight, languages } from "prismjs";
 import "prismjs/components/prism-python";
+import ReactMarkdown from 'react-markdown';
 
 
 interface TaskCheckerProps {
@@ -80,7 +82,9 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
                     <Sparkles className="text-primary w-6 h-6" />
                     Gyakorlati feladat
                 </h3>
-                <p className="text-muted-foreground mt-2">{task.description}</p>
+                <article className="prose prose-sm dark:prose-invert max-w-none mt-4">
+                    <ReactMarkdown>{task.description}</ReactMarkdown>
+                </article>
             </div>
             <div className="px-6 pb-6 relative">
                  <div className="code-editor s-code-editor" onKeyDown={handleKeyDown}>
