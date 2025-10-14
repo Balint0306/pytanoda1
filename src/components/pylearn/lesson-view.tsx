@@ -36,9 +36,11 @@ export function LessonView({
     }
   };
 
-  const generateNewTask = React.useCallback(async () => {
-    setIsGenerating(true);
-    setTask(null);
+  const generateNewTask = React.useCallback(async (isInitial = false) => {
+    if (!isInitial) {
+      setIsGenerating(true);
+      setTask(null);
+    }
     try {
       const lessonContent = lesson.content
         .map((c) =>
@@ -67,7 +69,8 @@ export function LessonView({
   
   React.useEffect(() => {
     // Generate a task when the lesson changes
-    generateNewTask();
+    setIsGenerating(true);
+    generateNewTask(true);
   }, [lesson.id, generateNewTask]);
 
 
@@ -104,7 +107,7 @@ export function LessonView({
         {task && !isGenerating && <TaskChecker task={task} onTaskCorrect={handleTaskCorrect} key={key} />}
 
         <div className="flex items-center gap-4 mt-8">
-            <Button onClick={generateNewTask} disabled={isGenerating} variant="outline" size="lg">
+            <Button onClick={() => generateNewTask(false)} disabled={isGenerating} variant="outline" size="lg">
                 {isGenerating ? "Generálás..." : "Új feladat kérése"}
             </Button>
             <Button onClick={onNextLesson} size="lg" variant="accent" disabled={!isCompleted}>
