@@ -63,25 +63,9 @@ export function LessonView({
         <TaskChecker task={lesson.task} onTaskCorrect={onComplete} />
       </div>
 
-      <div className="mt-12">
-        <Button
-          variant="accent"
-          size="lg"
-          onClick={onComplete}
-          disabled={isCompleted}
-        >
-          {isCompleted ? (
-            <>
-              <Check className="mr-2" /> Befejezve
-            </>
-          ) : (
-            "Lecke befejezése (manuális)"
-          )}
-        </Button>
-         <p className="text-sm text-muted-foreground mt-2">
-            A lecke automatikusan befejezettnek minősül, ha helyesen oldod meg a feladatot.
-         </p>
-      </div>
+       <p className="text-sm text-muted-foreground mt-4 not-prose">
+          A lecke automatikusan befejezettnek minősül, ha helyesen oldod meg a fenti feladatot.
+       </p>
     </div>
   );
 }
