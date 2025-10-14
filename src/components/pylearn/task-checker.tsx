@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { type LessonTask } from "@/lib/courses";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
