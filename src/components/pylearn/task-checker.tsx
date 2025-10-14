@@ -54,104 +54,21 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
         }
     };
     
-    const insertText = (insertion: string, offset = 0) => {
-        if (!editorRef.current) return;
-        const input = editorRef.current._input as HTMLTextAreaElement;
-        const start = input.selectionStart;
-        const end = input.selectionEnd;
-        const value = code;
-
-        const newValue = value.substring(0, start) + insertion + value.substring(end);
-        setCode(newValue);
-
-        setTimeout(() => {
-            const newPosition = start + insertion.length + offset;
-            input.selectionStart = input.selectionEnd = newPosition;
-            input.focus();
-        }, 0);
-    }
-    
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
         if (e.key === 'Tab') {
             e.preventDefault();
             const input = editorRef.current._input as HTMLTextAreaElement;
             const start = input.selectionStart;
+            const end = input.selectionEnd;
             const value = code;
-            
-            const textBeforeCursor = value.substring(0, start);
-            const lastWordMatch = textBeforeCursor.match(/\S+$/);
-            const lastWord = lastWordMatch ? lastWordMatch[0] : '';
 
-            const snippets: Record<string, string> = {
-                "pri": "print()",
-                "def": "def ():",
-                "if": "if :",
-                "elif": "elif :",
-                "else": "else:",
-                "for": "for  in :",
-                "while": "while :",
-                "return": "return ",
-                "import": "import ",
-                "from": "from ",
-                "class": "class :",
-            };
+            const newValue = value.substring(0, start) + '    ' + value.substring(end);
+            setCode(newValue);
 
-            if (snippets[lastWord]) {
-                const snippet = snippets[lastWord];
-                const startOfWord = start - lastWord.length;
-                const newValue = value.substring(0, startOfWord) + snippet + value.substring(start);
-                setCode(newValue);
-                
-                setTimeout(() => {
-                    let cursorOffset = 0;
-                    if (snippet.includes('()')) {
-                        cursorOffset = -1;
-                    } else if (snippet.includes(' in :')) {
-                        cursorOffset = -5;
-                    } else if (snippet.endsWith(':')) {
-                         cursorOffset = -1;
-                    } else if (snippet.endsWith(' ')) {
-                        cursorOffset = 0;
-                    }
-
-                    const finalCursorPos = startOfWord + snippet.length + cursorOffset;
-                    input.selectionStart = input.selectionEnd = finalCursorPos;
-                    input.focus();
-                }, 0);
-            } else {
-                 insertText('    ');
-            }
-
-        } else if (e.key === '(') {
-            e.preventDefault();
-            insertText('()', -1);
-        } else if (e.key === '"') {
-            e.preventDefault();
-            insertText('""', -1);
-        } else if (e.key === "'") {
-            e.preventDefault();
-            insertText("''", -1);
-        } else if (e.key === '[') {
-            e.preventDefault();
-            insertText("[]", -1);
-        } else if (e.key === '{') {
-            e.preventDefault();
-            insertText("{}", -1);
-        } else if (e.key === 'Enter') {
-             const input = editorRef.current._input as HTMLTextAreaElement;
-             const start = input.selectionStart;
-             const value = code;
-             const lineBefore = value.substring(0, start).split('\n').pop() || '';
-             const indentationMatch = lineBefore.match(/^\s*/);
-             const indentation = indentationMatch ? indentationMatch[0] : '';
-             
-             if(lineBefore.trim().endsWith(':')) {
-                 e.preventDefault();
-                 insertText('\n' + indentation + '    ');
-             } else if (indentation) {
-                 e.preventDefault();
-                 insertText('\n' + indentation);
-             }
+            setTimeout(() => {
+                input.selectionStart = input.selectionEnd = start + 4;
+                input.focus();
+            }, 0);
         }
     }
 
