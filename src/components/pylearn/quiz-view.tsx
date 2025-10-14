@@ -56,10 +56,10 @@ export function QuizView({ quiz, quizId, score, onQuizComplete }: QuizViewProps)
         <Alert variant={isPass ? "default" : "destructive"} className="mb-8 bg-card">
             {isPass ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
             <AlertTitle>
-                {isPass ? "Congratulations!" : "Needs Improvement"}
+                {isPass ? "Gratulálunk!" : "Fejlesztésre szorul"}
             </AlertTitle>
             <AlertDescription>
-                You scored {currentScore.toFixed(0)}%. {isPass ? "Great job!" : "Review the material and try again."}
+                Az eredményed {currentScore.toFixed(0)}%. {isPass ? "Szép munka!" : "Nézd át az anyagot és próbáld újra."}
             </AlertDescription>
         </Alert>
       );
@@ -78,7 +78,7 @@ export function QuizView({ quiz, quizId, score, onQuizComplete }: QuizViewProps)
             <Card key={question.id} className="bg-card">
               <CardHeader>
                 <CardTitle className="flex items-start justify-between">
-                    <span className="font-headline text-xl">{question.title || `Question`}</span>
+                    <span className="font-headline text-xl">{question.title || `Kérdés`}</span>
                     {submitted && (
                       isCorrect ? <CheckCircle className="text-green-500" /> : <XCircle className="text-destructive" />
                     )}
@@ -113,7 +113,7 @@ export function QuizView({ quiz, quizId, score, onQuizComplete }: QuizViewProps)
                  <CardFooter>
                     <Alert variant="default" className="bg-secondary/50 border-secondary">
                         <HelpCircle className="h-4 w-4" />
-                        <AlertTitle>Explanation</AlertTitle>
+                        <AlertTitle>Magyarázat</AlertTitle>
                         <AlertDescription>
                             {question.explanation}
                         </AlertDescription>
@@ -133,7 +133,7 @@ export function QuizView({ quiz, quizId, score, onQuizComplete }: QuizViewProps)
             onClick={handleSubmit}
             disabled={Object.keys(answers).length !== quiz.length}
           >
-            Submit Quiz
+            Kvíz beküldése
           </Button>
         </div>
       )}

@@ -23,8 +23,8 @@ export function LessonView({
   const handleCopy = (code: string) => {
     navigator.clipboard.writeText(code);
     toast({
-      title: "Copied to clipboard!",
-      description: "You can now paste the code in the playground.",
+      title: "Vágólapra másolva!",
+      description: "Most már beillesztheted a kódot a játszótérre.",
     });
   };
 
@@ -51,7 +51,7 @@ export function LessonView({
                   className="text-white hover:bg-slate-700 h-8 px-2"
                   onClick={() => onPractice(item.code)}
                 >
-                  <Code className="mr-2 h-4 w-4" /> Practice
+                  <Code className="mr-2 h-4 w-4" /> Gyakorlás
                 </Button>
                 <Button
                   variant="ghost"
@@ -59,7 +59,7 @@ export function LessonView({
                   className="text-white hover:bg-slate-700 h-8 px-2"
                   onClick={() => handleCopy(item.code)}
                 >
-                  <Copy className="mr-2 h-4 w-4" /> Copy
+                  <Copy className="mr-2 h-4 w-4" /> Másolás
                 </Button>
               </div>
             </div>
@@ -77,10 +77,10 @@ export function LessonView({
         >
           {isCompleted ? (
             <>
-              <Check className="mr-2" /> Completed
+              <Check className="mr-2" /> Befejezve
             </>
           ) : (
-            "Mark as Complete"
+            "Megjelölés befejezettként"
           )}
         </Button>
       </div>

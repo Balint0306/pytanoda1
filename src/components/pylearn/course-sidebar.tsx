@@ -64,7 +64,7 @@ export function CourseSidebar({
     <div className="flex flex-col h-full">
       <div className="p-4">
         <label className="text-sm font-medium text-muted-foreground">
-          Course Progress
+          Haladás a kurzussal
         </label>
         <div className="flex items-center gap-2 mt-1">
           <Progress value={progress} className="h-2" />
@@ -125,7 +125,7 @@ export function CourseSidebar({
                       ) : (
                         <HelpCircle className="text-muted-foreground" />
                       )}
-                      <span>Module Quiz</span>
+                      <span>Modulzáró kvíz</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>

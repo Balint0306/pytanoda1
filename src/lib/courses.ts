@@ -1,5 +1,6 @@
 export type Question = {
   id: string;
+  title?: string;
   text: string;
   options: { id: string; text: string }[];
   correctOptionId: string;
@@ -25,52 +26,52 @@ export type Course = Module[];
 export const pythonCourse: Course = [
   {
     id: "module-1",
-    title: "Introduction to Python",
-    description: "Start your journey with the basics of Python.",
+    title: "Bevezetés a Pythonba",
+    description: "Kezdd az utazásodat a Python alapjaival.",
     lessons: [
       {
         id: "lesson-1-1",
-        title: "What is Python?",
+        title: "Mi az a Python?",
         content: [
           {
             type: "paragraph",
-            text: "Python is a high-level, interpreted, general-purpose programming language. Its design philosophy emphasizes code readability with the use of significant indentation. It is dynamically-typed and garbage-collected.",
+            text: "A Python egy magas szintű, interpretált, általános célú programozási nyelv. Tervezési filozófiája a kód olvashatóságát hangsúlyozza a jelentős behúzások használatával. Dinamikusan tipizált és szemétgyűjtővel rendelkezik.",
           },
           {
             type: "paragraph",
-            text: "It supports multiple programming paradigms, including structured (particularly procedural), object-oriented, and functional programming. Let's look at the classic 'Hello, World!' example.",
+            text: "Több programozási paradigmát is támogat, beleértve a strukturált (különösen a procedurális), objektum-orientált és funkcionális programozást. Nézzük meg a klasszikus 'Helló, Világ!' példát.",
           },
           {
             type: "code",
-            code: 'print("Hello, World!")',
+            code: 'print("Helló, Világ!")',
           },
         ],
       },
       {
         id: "lesson-1-2",
-        title: "Variables and Data Types",
+        title: "Változók és adattípusok",
         content: [
           {
             type: "paragraph",
-            text: "In Python, variables are created when you assign a value to it. You don't need to declare them explicitly. Python has several standard data types.",
+            text: "A Pythonban a változók akkor jönnek létre, amikor értéket adsz nekik. Nem kell őket explicit módon deklarálni. A Pythonnak számos standard adattípusa van.",
           },
           {
             type: "paragraph",
-            text: "Common data types include integers (int), floating-point numbers (float), strings (str), and booleans (bool).",
+            text: "A gyakori adattípusok közé tartoznak az egészek (int), a lebegőpontos számok (float), a szövegek (str) és a logikai értékek (bool).",
           },
           {
             type: "code",
-            code: `# A variable of type integer
+            code: `# Egész típusú változó
 x = 5
 
-# A variable of type float
+# Lebegőpontos típusú változó
 y = 2.5
 
-# A variable of type string
-greeting = "Hello, PyLearn"
+# Szöveg típusú változó
+udvozles = "Szia, PyTanoda"
 
-# A variable of type boolean
-is_learning = True`,
+# Logikai típusú változó
+tanulok = True`,
           },
         ],
       },
@@ -78,7 +79,7 @@ is_learning = True`,
     quiz: [
       {
         id: "q-1-1",
-        text: "What function is used to display output in Python?",
+        text: "Melyik függvényt használjuk a kimenet megjelenítésére Pythonban?",
         options: [
           { id: "opt1", text: "display()" },
           { id: "opt2", text: "print()" },
@@ -86,11 +87,11 @@ is_learning = True`,
           { id: "opt4", text: "show()" },
         ],
         correctOptionId: "opt2",
-        explanation: "The `print()` function is the standard way to output text or variable values to the console in Python."
+        explanation: "A `print()` függvény a standard módja a szöveg vagy változók értékének kiíratására a konzolra Pythonban."
       },
       {
         id: "q-1-2",
-        text: "Which of the following is NOT a standard data type in Python?",
+        text: "Melyik NEM standard adattípus a Pythonban?",
         options: [
           { id: "opt1", text: "int" },
           { id: "opt2", text: "char" },
@@ -98,66 +99,66 @@ is_learning = True`,
           { id: "opt4", text: "str" },
         ],
         correctOptionId: "opt2",
-        explanation: "While other languages have a `char` type for single characters, Python treats single characters as strings of length 1."
+        explanation: "Míg más nyelvekben van `char` típus az egyes karakterek számára, a Python az egyes karaktereket 1 hosszúságú sztringként kezeli."
       },
     ],
   },
   {
     id: "module-2",
-    title: "Control Flow",
-    description: "Learn how to control the flow of your programs.",
+    title: "Vezérlési szerkezetek",
+    description: "Tanuld meg, hogyan irányítsd a programjaid folyamát.",
     lessons: [
       {
         id: "lesson-2-1",
-        title: "Conditional Statements",
+        title: "Feltételes utasítások",
         content: [
           {
             type: "paragraph",
-            text: "Conditional statements (if, elif, else) allow you to execute certain blocks of code based on whether a condition is true or false.",
+            text: "A feltételes utasítások (if, elif, else) lehetővé teszik, hogy bizonyos kódblokkokat hajts végre attól függően, hogy egy feltétel igaz vagy hamis.",
           },
           {
             type: "code",
-            code: `temperature = 25
+            code: `homerseklet = 25
 
-if temperature > 30:
-    print("It's a hot day!")
-elif temperature > 20:
-    print("It's a pleasant day.")
+if homerseklet > 30:
+    print("Forró nap van!")
+elif homerseklet > 20:
+    print("Kellemes nap van.")
 else:
-    print("It might be cold.")`,
+    print("Lehet, hogy hideg van.")`,
           },
         ],
       },
       {
         id: "lesson-2-2",
-        title: "Loops",
+        title: "Ciklusok",
         content: [
           {
             type: "paragraph",
-            text: "Loops are used to execute a block of code repeatedly. Python has two main types of loops: `for` loops and `while` loops.",
+            text: "A ciklusokat egy kódblokk ismételt végrehajtására használjuk. A Pythonnak két fő ciklusa van: a `for` ciklus és a `while` ciklus.",
           },
           {
             type: "paragraph",
-            text: "A `for` loop is used for iterating over a sequence (like a list, tuple, dictionary, set, or string).",
+            text: "A `for` ciklust egy sorozat (például lista, tuple, dictionary, set vagy string) bejárására használjuk.",
           },
           {
             type: "code",
-            code: `# A for loop iterating through a list
-fruits = ["apple", "banana", "cherry"]
-for fruit in fruits:
-    print(fruit)`,
+            code: `# Egy for ciklus, ami egy listán iterál végig
+gyumolcsok = ["alma", "banán", "cseresznye"]
+for gyumolcs in gyumolcsok:
+    print(gyumolcs)`,
           },
           {
             type: "paragraph",
-            text: "A `while` loop continues as long as a condition is true.",
+            text: "A `while` ciklus addig folytatódik, amíg egy feltétel igaz.",
           },
           {
             type: "code",
-            code: `# A while loop
-count = 0
-while count < 5:
-    print(f"Count is {count}")
-    count += 1`
+            code: `# Egy while ciklus
+szamlalo = 0
+while szamlalo < 5:
+    print(f"A számláló értéke {szamlalo}")
+    szamlalo += 1`
           }
         ],
       },
@@ -165,7 +166,7 @@ while count < 5:
     quiz: [
       {
         id: "q-2-1",
-        text: "Which keyword is used to add another condition to an `if` statement?",
+        text: "Melyik kulcsszóval adhatunk hozzá egy másik feltételt egy `if` utasításhoz?",
         options: [
           { id: "opt1", text: "or if" },
           { id: "opt2", text: "else if" },
@@ -173,31 +174,31 @@ while count < 5:
           { id: "opt4", text: "then" },
         ],
         correctOptionId: "opt3",
-        explanation: "Python uses `elif` (short for 'else if') to check multiple conditions in sequence."
+        explanation: "A Python az `elif` (az 'else if' rövidítése) kulcsszót használja több feltétel sorozatos ellenőrzésére."
       },
     ],
   },
   {
     id: "module-3",
-    title: "Functions & Modules",
-    description: "Organize your code with functions and modules.",
+    title: "Függvények és modulok",
+    description: "Szervezd a kódodat függvényekkel és modulokkal.",
     lessons: [
       {
         id: "lesson-3-1",
-        title: "Defining Functions",
+        title: "Függvények definiálása",
         content: [
             {
                 type: "paragraph",
-                text: "Functions are reusable blocks of code that perform a specific task. You define a function using the `def` keyword."
+                text: "A függvények újrafelhasználható kódblokkok, amelyek egy adott feladatot hajtanak végre. Egy függvényt a `def` kulcsszóval definiálhatsz."
             },
             {
                 type: "code",
-                code: `def greet(name):
-    """This function greets the person passed in as a parameter."""
-    print(f"Hello, {name}!")
+                code: `def udvozol(nev):
+    """Ez a függvény üdvözli a paraméterként átadott személyt."""
+    print(f"Szia, {nev}!")
 
-# Calling the function
-greet("Alice")`
+# A függvény hívása
+udvozol("Aliz")`
             }
         ]
       }
@@ -205,7 +206,7 @@ greet("Alice")`
     quiz: [
        {
         id: "q-3-1",
-        text: "What keyword is used to define a function in Python?",
+        text: "Melyik kulcsszóval definiálunk egy függvényt Pythonban?",
         options: [
           { id: "opt1", text: "function" },
           { id: "opt2", text: "def" },
@@ -213,7 +214,7 @@ greet("Alice")`
           { id: "opt4", text: "define" },
         ],
         correctOptionId: "opt2",
-        explanation: "The `def` keyword is used to start a function definition in Python."
+        explanation: "A `def` kulcsszóval kezdődik egy függvénydefiníció Pythonban."
       },
     ]
   }

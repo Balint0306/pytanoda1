@@ -17,14 +17,14 @@ export function CodePlayground({ code, setCode }: CodePlaygroundProps) {
   const handleCopy = () => {
     navigator.clipboard.writeText(code);
     toast({
-      title: "Code copied!",
+      title: "Kód másolva!",
     });
   };
 
   const handleRun = () => {
     toast({
-      title: "Heads Up!",
-      description: "Code execution is not implemented in this interactive demo.",
+      title: "Figyelem!",
+      description: "A kód futtatása nem működik ebben az interaktív demóban.",
       variant: "default",
     });
   };
@@ -37,20 +37,20 @@ export function CodePlayground({ code, setCode }: CodePlaygroundProps) {
     <div className="h-full flex flex-col gap-4">
       <div className="flex-shrink-0 flex items-center justify-between">
         <h2 className="font-headline text-xl font-semibold">
-          Python Playground
+          Python Játszótér
         </h2>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" onClick={handleClear}>
             <Trash2 className="mr-2 h-4 w-4" />
-            Clear
+            Törlés
           </Button>
           <Button variant="secondary" size="sm" onClick={handleCopy}>
             <Copy className="mr-2 h-4 w-4" />
-            Copy
+            Másolás
           </Button>
           <Button variant="accent" size="sm" onClick={handleRun}>
             <Play className="mr-2 h-4 w-4" />
-            Run
+            Futtatás
           </Button>
         </div>
       </div>
@@ -58,7 +58,7 @@ export function CodePlayground({ code, setCode }: CodePlaygroundProps) {
         <Textarea
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="Write your Python code here..."
+          placeholder="Írd ide a Python kódodat..."
           className="w-full h-full p-4 font-code text-base bg-slate-900 text-white rounded-lg border-slate-700 focus-visible:ring-primary resize-none"
         />
       </div>

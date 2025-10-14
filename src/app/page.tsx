@@ -41,7 +41,7 @@ export default function Home() {
     {}
   );
   const [playgroundCode, setPlaygroundCode] = React.useState<string>(
-    'print("Hello, PyLearn!")'
+    'print("Szia, PyTanoda!")'
   );
   const [activeTab, setActiveTab] = React.useState("lesson");
 
@@ -95,11 +95,10 @@ export default function Home() {
         <div className="flex flex-col items-center justify-center h-full text-center p-8">
           <PyLearnLogo className="w-24 h-24 mb-6 text-primary" />
           <h1 className="font-headline text-3xl font-bold text-foreground mb-2">
-            Welcome to PyLearn
+            Üdvözlünk a PyTanodában!
           </h1>
           <p className="text-muted-foreground max-w-md">
-            Your interactive journey to mastering Python starts here. Select a
-            lesson from the sidebar to begin.
+            Itt kezdődik az interaktív utazásod a Python elsajátításához. Kezdéshez válassz egy leckét az oldalsávból.
           </p>
         </div>
       );
@@ -117,16 +116,16 @@ export default function Home() {
         <div className="flex-shrink-0 px-6 pt-4">
           <h1 className="font-headline text-3xl font-bold">{module.title}</h1>
           <p className="text-muted-foreground text-lg">
-            {lesson?.title ?? "Module Quiz"}
+            {lesson?.title ?? "Modulzáró kvíz"}
           </p>
           <TabsList className="mt-4">
             <TabsTrigger value="lesson">
               <BookOpen className="w-4 h-4 mr-2" />
-              {quiz ? "Quiz" : "Lesson"}
+              {quiz ? "Kvíz" : "Lecke"}
             </TabsTrigger>
             <TabsTrigger value="playground">
               <Code className="w-4 h-4 mr-2" />
-              Playground
+              Játszótér
             </TabsTrigger>
           </TabsList>
         </div>
@@ -168,7 +167,7 @@ export default function Home() {
           <div className="flex items-center gap-2">
             <PyLearnLogo className="w-8 h-8 text-primary" />
             <span className="font-headline text-2xl font-bold text-foreground">
-              PyLearn
+              PyTanoda
             </span>
           </div>
         </SidebarHeader>
@@ -186,7 +185,7 @@ export default function Home() {
         <header className="flex items-center justify-between p-2 lg:p-4 border-b">
           <SidebarTrigger />
           <div className="flex items-center gap-4">
-            {/* Future header items can go here */}
+            {/* A jövőbeli fejlécelemek ide kerülhetnek */}
           </div>
         </header>
         <main className="flex-grow" style={{ height: "calc(100vh - 65px)" }}>
