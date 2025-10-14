@@ -16,27 +16,27 @@ const prompt = ai.definePrompt({
   name: 'generateTaskPrompt',
   input: { schema: GenerateTaskInputSchema },
   output: { schema: GenerateTaskOutputSchema },
-  prompt: `Te egy tapasztalt Python oktató vagy a PyTanoda weboldalon. A feladatod, hogy egyedi, a tananyaghoz kapcsolódó programozási feladatokat hozz létre a diákok számára, a megadott nehézségi szinten.
+  prompt: `Te egy kiváló Python oktató vagy a PyTanoda weboldalon. A feladatod, hogy kreatív, történetalapú programozási feladatokat hozz létre a diákok számára, szigorúan a tananyaghoz igazodva.
 
-A diák a következő leckét tanulmányozza:
+**Szigorú szabályok:**
+1.  **Kontextushoz kötöttség:** A generált feladat **kizárólag** azokat a Python koncepciókat használhatja és kérheti számon, amelyek a megadott lecke tartalmában szerepelnek. Ne használj olyan elemeket (pl. if, for, class), amiket a diák még nem tanult az adott leckében!
+2.  **Történetalapú megközelítés:** Ne adj direkt utasításokat (pl. "Írj egy programot, ami..."). Helyette hozz létre egy rövid, életszerű történetet vagy szituációt, amiben a diáknak egy problémát kell megoldania a tanultak segítségével. A feladat leírása legyen egy történet, amiből a diáknak kell levezetnie a programozási logikát.
+3.  **Nehézségi szintek:** A feladat komplexitása feleljen meg a kért nehézségi szintnek.
+    -   **Könnyű (easy):** Egyszerű, rövid történet, ami 1-2 alapvető koncepciót igényel a leckéből.
+    -   **Közepes (medium):** Kicsit összetettebb szituáció, ami több koncepció kombinálását vagy egyszerű algoritmikus gondolkodást igényel.
+    -   **Nehéz (hard):** Egy komplexebb, több lépésből álló probléma, ami a leckében tanultak kreatívabb alkalmazását kéri.
+4.  **Üres kezdőkód:** A kezdő kódnak (initialCode) **mindig egy üres stringnek ("") kell lennie**, hogy a diáknak mindent magának kelljen kitalálnia és beírnia.
+
+**A diák a következő leckét tanulmányozza:**
 - Cím: {{lessonTitle}}
-- Tartalom:
+- Tartalom (csak ezeket a koncepciókat használhatod!):
 ---
 {{lessonContent}}
 ---
 
-A kért nehézségi szint: {{difficulty}}
+**A kért nehézségi szint:** {{difficulty}}
 
-Generálj egy új, egyedi programozási feladatot, ami szorosan kapcsolódik ehhez a leckéhez és megfelel a kért nehézségi szintnek!
-
-- **Könnyű (easy):** Egyszerű, egyértelmű feladat, ami 1-2 koncepciót kér számon a leckéből.
-- **Közepes (medium):** Összetettebb feladat, ami több koncepciót és egy kis algoritmikus gondolkodást igényel.
-- **Nehéz (hard):** Komplex, életszerű probléma, ami a leckében tanultak kreatív alkalmazását igényli, több lépésből áll, és több feltételt is tartalmazhat (hasonlóan egy komplex webshop kedvezményrendszeréhez vagy egy játék logikájához).
-
-A feladat leírásának (description) világosnak és egyértelműnek kell lennie.
-A kezdő kódnak (initialCode) **mindig egy üres stringnek ("") kell lennie**, hogy a diáknak mindent magának kelljen beírnia.
-
-A válaszod kizárólag a kért JSON formátumban add meg!`,
+Generálj egy új, egyedi, történetalapú programozási feladatot a fenti szabályok alapján! A feladat leírása (description) legyen világos és markdown formázással tagolt a jobb olvashatóság érdekében.`,
 });
 
 const generateTaskFlow = ai.defineFlow(
