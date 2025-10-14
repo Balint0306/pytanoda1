@@ -2,13 +2,13 @@
 
 import type { Lesson } from "@/lib/courses";
 import { Button } from "@/components/ui/button";
-import { Check, Code, Copy, ArrowRight } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { ArrowRight } from "lucide-react";
 import { TaskChecker } from "./task-checker";
 import { generateTask } from "@/ai/flows/generate-task-flow";
 import * as React from "react";
 import { Skeleton } from "../ui/skeleton";
 import { type LessonTask } from "@/lib/courses";
+import { useToast } from "@/hooks/use-toast";
 
 interface LessonViewProps {
   lesson: Lesson;
@@ -22,43 +22,48 @@ export function LessonView({
   lesson,
   isCompleted,
   onComplete,
-onNextLesson,
-isLastLessonInModule
+  onNextLesson,
+  isLastLessonInModule,
 }: LessonViewProps) {
   const { toast } = useToast();
-  const [generatedTask, setGeneratedTask] = React.useState<LessonTask | null>(null);
-  const [isGenerating, setIsGenerating] = React.useState(false);
+  const [task, setTask] = React.useState<LessonTask | null>(null);
+  const [isGenerating, setIsGenerating] = React.useState(true);
+  const [key, setKey] = React.useState(lesson.id);
 
-
-  const handleCopy = (code: string) => {
-    navigator.clipboard.writeText(code);
-    toast({
-      title: "Vágólapra másolva!",
-      description: "A kód sikeresen a vágólapra került.",
-    });
-  };
-
-  const handleGenerateTask = async () => {
+  const generateNewTask = React.useCallback(async () => {
     setIsGenerating(true);
-    setGeneratedTask(null);
+    setTask(null);
     try {
-        const lessonContent = lesson.content.map(c => c.type === 'paragraph' ? c.text : `\`\`\`python\n${c.code}\n\`\`\``).join('\n');
-        const task = await generateTask({
-            lessonTitle: lesson.title,
-            lessonContent: lessonContent,
-        });
-        setGeneratedTask(task);
+      const lessonContent = lesson.content
+        .map((c) =>
+          c.type === "paragraph"
+            ? c.text
+            : `\`\`\`python\n${c.code}\n\`\`\``
+        )
+        .join("\n");
+      const generatedTask = await generateTask({
+        lessonTitle: lesson.title,
+        lessonContent: lessonContent,
+      });
+      setTask(generatedTask);
+      setKey(`${lesson.id}-${Date.now()}`); // Force re-mount of TaskChecker
     } catch (error) {
-        console.error("Failed to generate task:", error);
-        toast({
-            variant: "destructive",
-            title: "Hiba történt!",
-            description: "Nem sikerült új feladatot generálni. Kérlek, próbáld újra."
-        });
+      console.error("Failed to generate task:", error);
+      toast({
+        variant: "destructive",
+        title: "Hiba történt!",
+        description: "Nem sikerült új feladatot generálni. Kérlek, próbáld újra.",
+      });
     } finally {
-        setIsGenerating(false);
+      setIsGenerating(false);
     }
-  }
+  }, [lesson, toast]);
+  
+  React.useEffect(() => {
+    // Generate a task when the lesson changes
+    generateNewTask();
+  }, [lesson.id, generateNewTask]);
+
 
   return (
     <div className="prose prose-lg max-w-none dark:prose-invert">
@@ -71,46 +76,39 @@ isLastLessonInModule
           );
         }
         if (item.type === "code") {
+          // Note: The code block is no longer interactive, just for display.
+          // The interactive part is in TaskChecker.
           return (
-            <div key={index} className="relative group my-6">
+            <div key={index} className="relative my-6">
               <pre className="bg-slate-900 text-white rounded-lg p-4 font-code text-sm overflow-x-auto">
                 <code>{item.code}</code>
               </pre>
-              <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-white hover:bg-slate-700 h-8 px-2"
-                  onClick={() => handleCopy(item.code)}
-                >
-                  <Copy className="mr-2 h-4 w-4" /> Másolás
-                </Button>
-              </div>
             </div>
           );
         }
         return null;
       })}
-      
+
       <div className="mt-12 not-prose">
         {isGenerating && (
-            <div className="border bg-card text-card-foreground rounded-xl shadow-md p-6">
-                <Skeleton className="h-8 w-1/3 mb-4" />
-                <Skeleton className="h-4 w-full mb-6" />
-                <Skeleton className="h-32 w-full" />
-            </div>
+          <div className="border bg-card text-card-foreground rounded-xl shadow-md p-6">
+            <Skeleton className="h-8 w-1/3 mb-4" />
+            <Skeleton className="h-4 w-full mb-6" />
+            <Skeleton className="h-32 w-full" />
+          </div>
         )}
-        {generatedTask && <TaskChecker task={generatedTask} onTaskCorrect={onComplete} key={generatedTask.description} />}
-        
+        {task && !isGenerating && <TaskChecker task={task} onTaskCorrect={onComplete} key={key} />}
+
         <div className="flex items-center gap-4 mt-8">
-            <Button onClick={handleGenerateTask} disabled={isGenerating} variant="outline" size="lg">
-                {isGenerating ? "Generálás..." : "Új feladat generálása"}
+            <Button onClick={generateNewTask} disabled={isGenerating} variant="outline" size="lg">
+                {isGenerating ? "Generálás..." : "Új feladat kérése"}
             </Button>
-            <Button onClick={onNextLesson} size="lg" variant="accent">
+            <Button onClick={onNextLesson} size="lg" variant="accent" disabled={!isCompleted}>
                 <span>{isLastLessonInModule ? 'Tovább a kvízre' : 'Következő lecke'}</span>
                 <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
         </div>
+         {!isCompleted && <p className="text-sm text-muted-foreground mt-2">A továbbhaladáshoz oldd meg a fenti feladatot helyesen!</p>}
       </div>
     </div>
   );

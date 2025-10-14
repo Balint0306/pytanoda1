@@ -70,7 +70,21 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
     }
     
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-        if (e.key === '(') {
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            const input = editorRef.current._input as HTMLTextAreaElement;
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const value = code;
+            
+            const newValue = value.substring(0, start) + '    ' + value.substring(end);
+            setCode(newValue);
+
+            setTimeout(() => {
+                input.selectionStart = input.selectionEnd = start + 4;
+            }, 0);
+
+        } else if (e.key === '(') {
             e.preventDefault();
             insertChar('()');
         } else if (e.key === '"') {
