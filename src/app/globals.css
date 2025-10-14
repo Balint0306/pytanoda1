@@ -101,6 +101,7 @@ body {
     min-height: 12rem; /* 192px */
     border: 1px solid #3c3c3c;
     overflow: hidden;
+    color: #d4d4d4; /* Default text color like in VS Code */
 }
 
 .code-editor > textarea,
@@ -109,6 +110,7 @@ body {
     white-space: pre-wrap !important;
     word-wrap: break-word !important;
     background: none !important;
+    color: inherit; /* Inherit the color from .code-editor */
 }
 
 .code-editor > textarea {
