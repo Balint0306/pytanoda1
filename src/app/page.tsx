@@ -33,7 +33,7 @@ import { generateModule } from '@/ai/flows/generate-module-flow';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { useUser } from '@/firebase/auth/use-user';
-import { useCollection, useFirestore, WithId } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, WithId } from '@/firebase';
 import { collection, doc, query, setDoc } from 'firebase/firestore';
 import { UserProgress } from './dashboard/page';
 
@@ -54,8 +54,12 @@ export default function Home() {
   const { user } = useUser();
   const firestore = useFirestore();
 
-  const progressQuery = user ? query(collection(firestore, 'users', user.uid, 'progress')) : null;
-  const { data: progressData } = useCollection<UserProgress>(progressQuery, { listen: true });
+  const progressQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(firestore, 'users', user.uid, 'progress'));
+  }, [user, firestore]);
+
+  const { data: progressData } = useCollection<UserProgress>(progressQuery);
 
   React.useEffect(() => {
     if (progressData) {

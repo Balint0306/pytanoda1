@@ -1,3 +1,4 @@
+
 'use client';
 
 import { CodeDoctor } from '@/components/pylearn/code-doctor';
@@ -9,7 +10,7 @@ import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { ArrowRight, BookOpen, Star } from 'lucide-react';
-import { useCollection } from '@/firebase';
+import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import { collection, query } from 'firebase/firestore';
 import { pythonCourse } from '@/lib/courses';
@@ -32,8 +33,11 @@ function ProgressCard() {
     const { user, initialising } = useUser();
     const firestore = useFirestore();
 
-    const progressQuery = user ? query(collection(firestore, 'users', user.uid, 'progress')) : null;
-    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery, { listen: true });
+    const progressQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(collection(firestore, 'users', user.uid, 'progress'));
+    }, [user, firestore]);
+    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
 
     if (isLoading || initialising) {
         return (
@@ -104,8 +108,11 @@ function BadgesCard() {
     const { user, initialising } = useUser();
     const firestore = useFirestore();
 
-    const progressQuery = user ? query(collection(firestore, 'users', user.uid, 'progress')) : null;
-    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery, { listen: true });
+    const progressQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(collection(firestore, 'users', user.uid, 'progress'));
+    }, [user, firestore]);
+    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
 
     if (isLoading || initialising) return <p>Betöltés...</p>;
 
