@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Chrome } from 'lucide-react';
 import Link from 'next/link';
-import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, User } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -19,15 +19,26 @@ export default function LoginPage() {
   const [isProcessingLogin, setIsProcessingLogin] = useState(true);
 
   useEffect(() => {
-    const processRedirectResult = async () => {
+    // If Firebase is still initializing, do nothing yet.
+    if (initialising) {
+      return;
+    }
+    
+    // If user is already logged in, redirect to dashboard.
+    if (user) {
+        router.replace('/dashboard');
+        return;
+    }
+
+    // If not logged in, try to process a redirect result.
+    const processRedirect = async () => {
       try {
         const auth = getAuth();
         const result = await getRedirectResult(auth);
-
+        
         if (result && result.user) {
-          // User successfully signed in.
+          // This block runs if the user has just been redirected from Google sign-in.
           const loggedInUser = result.user;
-          // Create or update user document in Firestore
           const userRef = doc(firestore, "users", loggedInUser.uid);
           await setDoc(userRef, {
               name: loggedInUser.displayName,
@@ -35,37 +46,32 @@ export default function LoginPage() {
               photoURL: loggedInUser.photoURL,
               lastLogin: serverTimestamp()
           }, { merge: true });
-
-          router.replace('/dashboard');
+          
+          // The onAuthStateChanged listener in useUser will catch this
+          // and redirect to the dashboard automatically. No need to push here.
         } else {
-          // No redirect result, probably a direct navigation.
-           setIsProcessingLogin(false);
+          // No user and no redirect result, so show the login page.
+          setIsProcessingLogin(false);
         }
       } catch (error) {
         console.error("Error during sign-in redirect:", error);
         setIsProcessingLogin(false);
       }
     };
+    
+    processRedirect();
 
-    if (!user && !initialising) {
-        processRedirectResult();
-    }
-  }, [firestore, router, user, initialising]);
-
-  useEffect(() => {
-    if (!initialising && user) {
-      router.replace('/dashboard');
-    }
-  }, [initialising, user, router]);
+  }, [initialising, user, firestore, router]);
 
 
   const handleGoogleSignIn = () => {
+    setIsProcessingLogin(true);
     const auth = getAuth();
     const provider = new GoogleAuthProvider();
     signInWithRedirect(auth, provider);
   };
 
-  if (initialising || user || isProcessingLogin) {
+  if (isProcessingLogin) {
     return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-secondary/40 p-4">
             <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -73,7 +79,6 @@ export default function LoginPage() {
         </div>
     );
   }
-
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-secondary/40 p-4">
