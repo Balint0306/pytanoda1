@@ -68,8 +68,14 @@ function ProgressCard() {
     }
 
     const totalLessons = pythonCourse.reduce((acc, mod) => acc + mod.lessons.length, 0);
+    const totalQuizzes = pythonCourse.length;
+    const totalCompletableItems = totalLessons + totalQuizzes;
+
     const completedLessonsCount = progressData.reduce((acc, prog) => acc + (prog.completedLessons?.length || 0), 0);
-    const overallProgress = totalLessons > 0 ? (completedLessonsCount / totalLessons) * 100 : 0;
+    const completedQuizzesCount = progressData.reduce((acc, prog) => acc + (prog.completedQuizzes?.length || 0), 0);
+    const completedItems = completedLessonsCount + completedQuizzesCount;
+    
+    const overallProgress = totalCompletableItems > 0 ? (completedItems / totalCompletableItems) * 100 : 0;
 
 
     return (
