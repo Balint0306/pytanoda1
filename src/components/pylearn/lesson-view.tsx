@@ -13,9 +13,9 @@ import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { useCallback } from "react";
 import Editor from "react-simple-code-editor";
-import { highlight, languages } from 'prismjs/components/prism-core';
-import 'prismjs/components/prism-python';
 import 'prismjs/themes/prism-tomorrow.css';
+import { highlight, languages } from "prismjs/components/prism-core";
+import "prismjs/components/prism-python";
 
 
 interface LessonViewProps {
