@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
+@import 'prismjs/themes/prism-tomorrow.css';
 
 body {
   font-family: Arial, Helvetica, sans-serif;
@@ -126,7 +127,8 @@ body {
     white-space: pre-wrap !important;
     word-wrap: break-word !important;
     background: none !important;
-    color: inherit; /* Inherit the color from .code-editor */
+    /* Use PrismJS variables for colors */
+    color: #ccc; /* Default text color */
 }
 
 .code-editor > textarea {

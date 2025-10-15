@@ -11,6 +11,8 @@ import { type TaskCheckResult } from "@/lib/types";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { cn } from "@/lib/utils";
 import Editor from "react-simple-code-editor";
+import { highlight, languages } from "prismjs/components/prism-core";
+import "prismjs/components/prism-python";
 
 
 interface TaskCheckerProps {
@@ -89,7 +91,7 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
                         ref={editorRef}
                         value={code}
                         onValueChange={newCode => setCode(newCode)}
-                        highlight={(code) => code}
+                        highlight={(code) => highlight(code, languages.python, 'python')}
                         padding={16}
                         disabled={isLoading}
                         className="min-h-[192px]"

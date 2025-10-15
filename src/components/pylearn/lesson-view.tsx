@@ -13,6 +13,8 @@ import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { useCallback } from "react";
 import Editor from "react-simple-code-editor";
+import { highlight, languages } from "prismjs/components/prism-core";
+import "prismjs/components/prism-python";
 
 
 interface LessonViewProps {
@@ -109,7 +111,7 @@ export function LessonView({
                 <Editor
                     value={item.code}
                     onValueChange={() => {}}
-                    highlight={(code) => code}
+                    highlight={(code) => highlight(code, languages.python, 'python')}
                     padding={16}
                     readOnly
                     className="min-h-fit"
