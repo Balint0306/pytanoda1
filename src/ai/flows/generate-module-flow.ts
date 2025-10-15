@@ -54,20 +54,33 @@ const generateModuleFlow = ai.defineFlow(
     outputSchema: GenerateModuleOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    if (!output) {
-      throw new Error('A modul generálása nem sikerült.');
-    }
-    // Biztosítjuk az egyedi ID-kat a generálás után is.
-    const moduleId = `module-${input.topic.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`;
-    output.id = moduleId;
-    output.lessons.forEach((lesson, l_index) => {
-        lesson.id = `${moduleId}-lesson-${l_index + 1}`;
-    });
-    output.quiz.forEach((question, q_index) => {
-        question.id = `${moduleId}-quiz-${q_index + 1}`;
-    });
+    try {
+        const { output } = await prompt(input);
+        if (!output) {
+          throw new Error('Az AI nem adott vissza érvényes kimenetet.');
+        }
+        // Biztosítjuk az egyedi ID-kat a generálás után is.
+        const moduleId = `module-${input.topic.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`;
+        output.id = moduleId;
+        output.lessons.forEach((lesson, l_index) => {
+            lesson.id = `${moduleId}-lesson-${l_index + 1}`;
+        });
+        output.quiz.forEach((question, q_index) => {
+            question.id = `${moduleId}-quiz-${q_index + 1}`;
+        });
 
-    return output;
+        return output;
+    } catch (error) {
+        console.error("Modul generálási hiba:", error);
+        // Hiba esetén egy üres, de valid struktúrájú objektumot adunk vissza,
+        // hogy a kliensoldal ne omoljon össze. A kliensnek kell kezelnie ezt az esetet.
+        return {
+            id: `error-${Date.now()}`,
+            title: "Sikertelen generálás",
+            description: "Hiba történt a modul létrehozása közben. Kérlek, próbáld újra.",
+            lessons: [],
+            quiz: []
+        };
+    }
   }
 );
