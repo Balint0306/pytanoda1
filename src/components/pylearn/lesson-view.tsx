@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Lesson, LessonTask } from "@/lib/courses";
@@ -74,13 +75,13 @@ export function LessonView({
     }
   }, [lesson, toast]);
 
-  // When lesson changes, reset everything
+  // When lesson changes, reset everything and generate a new task
   React.useEffect(() => {
     setDifficulty('easy');
     isTaskCorrectlySolved.current = false;
     generateNewTask('easy');
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lesson.id]);
+  }, [lesson.id, generateNewTask]);
+
 
   // Handle re-generating task when difficulty changes
   const handleDifficultyChange = (newDifficulty: Difficulty) => {
