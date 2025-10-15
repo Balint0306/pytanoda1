@@ -13,6 +13,8 @@ import Editor from "react-simple-code-editor";
 import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/themes/prism-tomorrow.css';
 import 'prismjs/components/prism-python';
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 
 interface TaskCheckerProps {
@@ -103,8 +105,8 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
                     <Sparkles className="text-primary w-6 h-6" />
                     Gyakorlati feladat
                 </h3>
-                <article className="prose prose-sm dark:prose-invert max-w-none mt-4" style={{whiteSpace: 'pre-wrap'}}>
-                    {task.description}
+                <article className="prose prose-sm dark:prose-invert max-w-none mt-4">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{task.description}</ReactMarkdown>
                 </article>
             </div>
             <div className="px-6 pb-6 relative">
