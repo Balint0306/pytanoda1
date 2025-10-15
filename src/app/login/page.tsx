@@ -1,4 +1,3 @@
-
 'use client';
 
 import { PyLearnLogo } from '@/components/icons/pylearn-logo';
@@ -6,13 +5,35 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Chrome } from 'lucide-react';
 import Link from 'next/link';
+import { getAuth, GoogleAuthProvider, signInWithRedirect } from 'firebase/auth';
+import { useUser } from '@/firebase/auth/use-user';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function LoginPage() {
+  const { user, initialising } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!initialising && user) {
+      router.replace('/dashboard');
+    }
+  }, [initialising, user, router]);
+
 
   const handleGoogleSignIn = () => {
-    // TODO: Implement Google Sign-In
-    alert("Fejlesztés alatt!");
+    const auth = getAuth();
+    const provider = new GoogleAuthProvider();
+    signInWithRedirect(auth, provider);
   };
+
+  if (initialising || user) {
+    return (
+        <div className="flex min-h-screen flex-col items-center justify-center bg-secondary/40 p-4">
+            <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+    );
+  }
 
 
   return (
@@ -51,5 +72,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    

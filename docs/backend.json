@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the application.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "The user's unique ID."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "The URL of the user's profile picture."
+        },
+        "completedLessons": {
+          "type": "array",
+          "description": "A list of IDs of the lessons the user has completed.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "completedQuizzes": {
+          "type": "array",
+          "description": "A list of IDs of the quizzes the user has completed.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "quizScores": {
+          "type": "object",
+          "description": "A map of quiz IDs to scores.",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      "required": ["uid", "email"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "Stores user profile information."
+    }
+  }
+}

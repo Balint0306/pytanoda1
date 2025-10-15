@@ -1,4 +1,3 @@
-
 'use client';
 
 import { CodeDoctor } from '@/components/pylearn/code-doctor';
@@ -6,8 +5,33 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PyLearnLogo } from '@/components/icons/pylearn-logo';
 import Link from 'next/link';
+import { useUser } from '@/firebase/auth/use-user';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function DashboardPage() {
+  const { user, initialising, signOut } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!initialising && !user) {
+      router.replace('/login');
+    }
+  }, [initialising, user, router]);
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.push('/');
+  }
+
+  if (initialising || !user) {
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-secondary/40">
+            <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-secondary/40">
       <header className="bg-background border-b sticky top-0 z-10">
@@ -19,7 +43,8 @@ export default function DashboardPage() {
             </span>
           </Link>
           <div className="flex items-center gap-4">
-            <Button variant="ghost">Kijelentkezés</Button>
+            <p className="text-sm text-muted-foreground hidden sm:block">{user.email}</p>
+            <Button variant="ghost" onClick={handleSignOut}>Kijelentkezés</Button>
           </div>
         </div>
       </header>
@@ -43,7 +68,7 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                     <p className="text-muted-foreground">Fejlesztés alatt...</p>
-                </CardContent>
+                </Content>
             </Card>
         </div>
 
@@ -55,5 +80,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    

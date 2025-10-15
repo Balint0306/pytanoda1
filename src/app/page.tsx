@@ -33,6 +33,7 @@ import { generateModule } from "@/ai/flows/generate-module-flow";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+import { useUser } from "@/firebase/auth/use-user";
 
 
 type ActiveItem = {
@@ -55,6 +56,7 @@ export default function Home() {
     {}
   );
   const contentRef = React.useRef<HTMLDivElement>(null);
+  const { user } = useUser();
 
   React.useEffect(() => {
     if (contentRef.current) {
@@ -222,9 +224,15 @@ export default function Home() {
             <ModuleGeneratorDialog 
               onModuleGenerated={(newModule) => setCourse(prev => [...prev, newModule])}
             />
-             <Button asChild variant="outline">
-                <Link href="/login">Bejelentkezés</Link>
-             </Button>
+            {user ? (
+                 <Button asChild variant="outline">
+                    <Link href="/dashboard">Műszerfal</Link>
+                 </Button>
+            ) : (
+                <Button asChild variant="outline">
+                    <Link href="/login">Bejelentkezés</Link>
+                </Button>
+            )}
           </div>
         </header>
         <main className="flex-grow" style={{ height: "calc(100vh - 65px)" }}>
@@ -320,5 +328,3 @@ function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (modu
     </Dialog>
   );
 }
-
-    
