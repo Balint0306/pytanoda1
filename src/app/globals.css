@@ -92,7 +92,13 @@ body {
     @apply my-4;
   }
   .prose ul, .prose ol {
-    @apply my-4;
+    @apply my-4 pl-6;
+  }
+  .prose ul {
+    @apply list-disc;
+  }
+  .prose ol {
+    @apply list-decimal;
   }
   .prose li {
     @apply my-2;

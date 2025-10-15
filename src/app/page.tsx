@@ -33,9 +33,10 @@ import { generateModule } from '@/ai/flows/generate-module-flow';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { useUser } from '@/firebase/auth/use-user';
-import { useCollection, useFirestore, useMemoFirebase, WithId } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, setDoc } from 'firebase/firestore';
 import { UserProgress } from './dashboard/page';
+import { Slider } from '@/components/ui/slider';
 
 type ActiveItem = {
   type: 'lesson' | 'quiz';
@@ -312,6 +313,7 @@ function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (modu
   const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
   const [topic, setTopic] = React.useState('');
+  const [lessonCount, setLessonCount] = React.useState([3]);
   const [isGenerating, setIsGenerating] = React.useState(false);
 
   const handleGenerate = async () => {
@@ -325,7 +327,7 @@ function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (modu
     }
     setIsGenerating(true);
     try {
-      const newModule = await generateModule({ topic });
+      const newModule = await generateModule({ topic, lessonCount: lessonCount[0] });
       onModuleGenerated(newModule);
       toast({
         title: 'Siker!',
@@ -357,7 +359,7 @@ function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (modu
         <DialogHeader>
           <DialogTitle>Új tananyag modul generálása</DialogTitle>
           <DialogDescription>
-            Add meg a témát, amiről szeretnél egy komplett tananyagot kapni leckékkel és kvízzel.
+            Add meg a témát, és válaszd ki, hány leckéből álljon a tananyag.
           </DialogDescription>
         </DialogHeader>
         {isGenerating ? (
@@ -367,7 +369,7 @@ function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (modu
               <p className="text-sm text-muted-foreground">(Ez akár egy percig is eltarthat)</p>
           </div>
         ) : (
-          <div className="grid gap-4 py-4">
+          <div className="space-y-8 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="topic" className="text-right">
                 Téma
@@ -379,6 +381,23 @@ function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (modu
                 className="col-span-3"
                 placeholder="Pl. Adatbázisok használata Pythonnal"
               />
+            </div>
+            <div className="grid grid-cols-4 items-start gap-4">
+                <Label className="text-right pt-2">
+                    Leckék
+                </Label>
+                <div className="col-span-3 space-y-2">
+                    <Slider
+                        value={lessonCount}
+                        onValueChange={setLessonCount}
+                        min={2}
+                        max={5}
+                        step={1}
+                    />
+                    <div className="text-center text-sm text-muted-foreground font-medium">
+                        {lessonCount[0]} lecke és {lessonCount[0]} kvízkérdés
+                    </div>
+                </div>
             </div>
           </div>
         )}

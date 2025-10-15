@@ -56,11 +56,11 @@ export type GenerateTaskOutput = z.infer<typeof GenerateTaskOutputSchema>;
 // Module Generator
 export const GenerateModuleInputSchema = z.object({
   topic: z.string().describe("A téma, amiről a modult generálni kell."),
-  moduleId: z.string(),
-  lessonCount: z.number(),
-  quizCount: z.number(),
-  lessonIds: z.array(z.string()),
-  questionIds: z.array(z.string()),
+  moduleId: z.string().describe("Előre generált egyedi ID a modulnak."),
+  lessonCount: z.number().describe("A generálandó leckék pontos száma."),
+  quizCount: z.number().describe("A generálandó kvízkérdések pontos száma."),
+  lessonIds: z.array(z.string()).describe("Előre generált egyedi ID-k a leckék számára."),
+  questionIds: z.array(z.string()).describe("Előre generált egyedi ID-k a kérdések számára."),
 });
 export type GenerateModuleInput = z.infer<typeof GenerateModuleInputSchema>;
 
@@ -71,7 +71,7 @@ const QuestionOptionSchema = z.object({
 });
 
 const QuestionSchema = z.object({
-    id: z.string().describe("Egyedi azonosító a kérdésnek, pl. 'q-1-1'"),
+    id: z.string().describe("Egyedi azonosító a kérdésnek."),
     title: z.string().optional().describe("A kérdés rövid címe vagy témája."),
     text: z.string().describe("A kérdés szövege."),
     options: z.array(QuestionOptionSchema).length(4).describe("Pontosan 4 válaszlehetőség."),
@@ -85,7 +85,7 @@ const LessonContentSchema = z.union([
 ]);
 
 const LessonSchema = z.object({
-    id: z.string().describe("Egyedi azonosító a leckének, pl. 'lesson-1-1'"),
+    id: z.string().describe("Egyedi azonosító a leckének."),
     title: z.string().describe("A lecke címe."),
     content: z.array(LessonContentSchema).describe("A lecke tartalma, ami bekezdésekből és kódblokkokból áll."),
 });
@@ -94,7 +94,7 @@ export const GenerateModuleOutputSchema = z.object({
     id: z.string().describe("A modul előre generált egyedi azonosítója."),
     title: z.string().describe("A modul címe."),
     description: z.string().describe("Rövid leírás a modulról."),
-    lessons: z.array(LessonSchema).min(3).max(5).describe("Egy tömb, ami 3-5 leckét tartalmaz."),
-    quiz: z.array(QuestionSchema).min(3).max(5).describe("Egy tömb, ami 3-5 kvízkérdést tartalmaz."),
+    lessons: z.array(LessonSchema).describe("Egy tömb, ami a kért számú leckét tartalmazza."),
+    quiz: z.array(QuestionSchema).describe("Egy tömb, ami a kért számú kvízkérdést tartalmazza."),
 });
 export type GenerateModuleOutput = z.infer<typeof GenerateModuleOutputSchema>;

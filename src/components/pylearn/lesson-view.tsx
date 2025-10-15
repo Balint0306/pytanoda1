@@ -13,6 +13,10 @@ import { type Difficulty } from "@/lib/types";
 import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { useCallback } from "react";
+import { highlight, languages } from 'prismjs/components/prism-core';
+import 'prismjs/components/prism-python';
+import 'prismjs/themes/prism-tomorrow.css';
+import ReactMarkdown from "react-markdown";
 
 
 interface LessonViewProps {
@@ -98,16 +102,19 @@ export function LessonView({
       {lesson.content.map((item, index) => {
         if (item.type === "paragraph") {
           return (
-            <p key={index} className="text-foreground/90 mb-4 text-base leading-relaxed">
+            <ReactMarkdown key={index} className="text-foreground/90 mb-4 text-base leading-relaxed">
               {item.text}
-            </p>
+            </ReactMarkdown>
           );
         }
         if (item.type === "code") {
           return (
-            <div key={index} className="relative my-6">
-              <pre className="bg-slate-900 text-white rounded-lg p-4 font-code text-sm overflow-x-auto">
-                <code className="!text-white">{item.code}</code>
+            <div key={index} className="relative my-6 not-prose">
+              <pre className="language-python rounded-lg !bg-slate-900" tabIndex={0}>
+                <code
+                    className="language-python"
+                    dangerouslySetInnerHTML={{ __html: highlight(item.code, languages.python, 'python')}}
+                />
               </pre>
             </div>
           );

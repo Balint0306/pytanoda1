@@ -8,13 +8,14 @@ import { ai } from '@/ai/genkit';
 import { GenerateModuleInputSchema, GenerateModuleOutputSchema, type GenerateModuleInput, type GenerateModuleOutput } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 
-export async function generateModule(input: { topic: string }): Promise<GenerateModuleOutput> {
+export async function generateModule(input: { topic: string, lessonCount: number }): Promise<GenerateModuleOutput> {
     const moduleId = `module-${uuidv4()}`;
-    const lessonCount = 4;
-    const quizCount = 4;
+    const lessonCount = input.lessonCount;
+    // A kvízkérdések száma igazodjon a leckék számához
+    const quizCount = input.lessonCount;
 
     const lessonIds = Array.from({ length: lessonCount }, () => `${moduleId}-lesson-${uuidv4()}`);
-    const questionIds = Array.from({ length: quizCount }, () => `${moduleId}-quiz-${uuidv4()}`);
+    const questionIds = Array.from({ length: quizCount }, () => `${moduleId}-quiz-question-${uuidv4()}`);
     
     const augmentedInput: GenerateModuleInput = {
       topic: input.topic,
@@ -32,7 +33,7 @@ const prompt = ai.definePrompt({
   name: 'generateModulePrompt',
   input: { schema: GenerateModuleInputSchema },
   output: { schema: GenerateModuleOutputSchema },
-  prompt: `Te egy tapasztalt Python oktató és tananyagfejlesztő vagy a PyTanoda weboldalon. A feladatod, hogy egy komplett, rendkívül magas minőségű, jól strukturált tananyag modult hozz létre a megadott téma alapján.
+  prompt: `Te egy tapasztalt Python oktató és tananyagfejlesztő vagy a PyTanoda weboldalon. A feladatod, hogy egy komplett, rendkívül magas minőségű, jól strukturált tananyag modult hozz létre a megadott téma alapján. A válaszod legyen markdown formátumban, ahol szükséges (pl. listák).
 
 **Szigorú szabályok és minőségi elvárások:**
 1.  **Struktúra használata:** Szigorúan tartsd be a megadott JSON struktúrát, és használd fel a megadott egyedi azonosítókat (id-kat), amiket az inputban kapsz. Ne generálj saját id-kat!
@@ -47,7 +48,7 @@ const prompt = ai.definePrompt({
     *   A \`content\` **rendkívül részletesen, lépésről lépésre, kezdőbarát módon** magyarázza el az adott al-témát. Ne ugorj át lépéseket!
     *   **Minden koncepcióhoz legalább 2-3 különböző, jól kommentelt kódpéldát hozz!** A kommentek magyarázzák el, hogy az adott sor mit csinál. A magyarázatok legyenek nagyon világosak egy teljesen kezdő számára is.
     *   A leckék logikusan, egymásra épülve haladjanak az egyszerűtől a bonyolultabb felé.
-    *   Használj minél több bekezdést (\`paragraph\`) és kódblokkot (\`code\`) a jobb érthetőség érdekében.
+    *   Használj minél több bekezdést (\`paragraph\`) és kódblokkot (\`code\`) a jobb érthetőség érdekében. Használj markdown listákat (* elem) ha felsorolást készítesz.
 
 3.  **Kvíz Tartalma:**
     *   Minden kérdés (\`Question\`) rendelkezzen egyedi \`id\`-val a megadott \`questionIds\` listából, \`text\`-tel, \`options\` tömbbel, \`correctOptionId\`-val és egy \`explanation\`-nel.
