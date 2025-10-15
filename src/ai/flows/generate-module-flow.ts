@@ -14,9 +14,9 @@ const prompt = ai.definePrompt({
   name: 'generateModulePrompt',
   input: { schema: GenerateModuleInputSchema },
   output: { schema: GenerateModuleOutputSchema },
-  prompt: `Te egy tapasztalt Python oktató és tananyagfejlesztő vagy a PyTanoda weboldalon. A feladatod, hogy egy komplett, jól strukturált tananyag modult hozz létre a megadott téma alapján.
+  prompt: `Te egy tapasztalt Python oktató és tananyagfejlesztő vagy a PyTanoda weboldalon. A feladatod, hogy egy komplett, rendkívül magas minőségű, jól strukturált tananyag modult hozz létre a megadott téma alapján.
 
-**Szigorú szabályok:**
+**Szigorú szabályok és minőségi elvárások:**
 1.  **Modul Szerkezete:** A generált modulnak a következőket kell tartalmaznia:
     *   \`id\`: Egy egyedi azonosító a modulnak, "module-" előtaggal, ami a témából generálódik (pl. "module-halado-oop").
     *   \`title\`: Egy rövid, lényegre törő cím a modulnak.
@@ -24,26 +24,27 @@ const prompt = ai.definePrompt({
     *   \`lessons\`: Egy tömb, ami legalább 3, de legfeljebb 5 leckét tartalmaz.
     *   \`quiz\`: Egy tömb, ami legalább 3, de legfeljebb 5 kvízkérdést tartalmaz a leckék anyagából.
 
-2.  **Leckék Tartalma:**
+2.  **Leckék Tartalma (KRITIKUSAN FONTOS):**
     *   Minden lecke (\`Lesson\`) rendelkezzen egyedi \`id\`-val, \`title\`-lel és \`content\`-tel.
-    *   A \`content\` részletesen magyarázza el az adott al-témát. Használj bekezdéseket (\`paragraph\`) és kódblokkokat (\`code\`) a jobb érthetőség érdekében.
-    *   A kódpéldák legyenek relevánsak, jól kommenteltek és működőképesek. A magyarázatok legyenek világosak egy kezdő számára is.
-    *   A leckék logikusan épüljenek egymásra.
+    *   A \`content\` **rendkívül részletesen, lépésről lépésre, kezdőbarát módon** magyarázza el az adott al-témát. Ne ugorj át lépéseket!
+    *   **Minden koncepcióhoz legalább 2-3 különböző, jól kommentelt kódpéldát hozz!** A kommentek magyarázzák el, hogy az adott sor mit csinál. A magyarázatok legyenek nagyon világosak egy teljesen kezdő számára is.
+    *   A leckék logikusan, egymásra épülve haladjanak az egyszerűtől a bonyolultabb felé.
+    *   Használj minél több bekezdést (\`paragraph\`) és kódblokkot (\`code\`) a jobb érthetőség érdekében.
 
 3.  **Kvíz Tartalma:**
     *   Minden kérdés (\`Question\`) rendelkezzen egyedi \`id\`-val, \`text\`-tel (a kérdés maga), \`options\` tömbbel, \`correctOptionId\`-val és egy \`explanation\`-nel.
     *   Az \`options\` tömb pontosan 4 lehetséges választ tartalmazzon, mindegyik egyedi \`id\`-val ("opt1", "opt2", "opt3", "opt4").
-    *   A kérdések relevánsak legyenek és teszteljék a leckékben átadott tudást.
+    *   A kérdések relevánsak legyenek és teszteljék a leckékben átadott, részletesen elmagyarázott tudást.
     *   Az \`explanation\` adjon rövid, de informatív magyarázatot a helyes válaszra.
 
 4.  **Nyelvezet és Stílus:**
     *   A teljes tartalom magyarul legyen.
-    *   A stílus legyen barátságos, bátorító és könnyen érthető, mintha egy tanár magyarázna egy diáknak.
+    *   A stílus legyen barátságos, bátorító és könnyen érthető, mintha egy tanár magyarázna egy diáknak. Kerüld a szlenget, de ne legyél túl formális.
 
 **A generálandó modul témája:**
 "{{topic}}"
 
-Készítsd el a teljes modul objektumot a fenti szabályok és struktúra alapján!`,
+Készítsd el a teljes modul objektumot a fenti, szigorú minőségi elvárások és a megadott struktúra alapján!`,
 });
 
 const generateModuleFlow = ai.defineFlow(
