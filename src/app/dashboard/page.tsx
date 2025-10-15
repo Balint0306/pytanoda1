@@ -9,12 +9,13 @@ import Link from 'next/link';
 import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { ArrowRight, BookOpen, Star } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, HelpCircle, Star, Trophy } from 'lucide-react';
 import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import { collection, query } from 'firebase/firestore';
 import { pythonCourse } from '@/lib/courses';
 import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
 
 export type UserProgress = {
     id: string;
@@ -41,29 +42,9 @@ function ProgressCard() {
 
     if (isLoading || initialising) {
         return (
-             <Card>
-                <CardHeader>
-                    <CardTitle>Haladásom</CardTitle>
-                    <CardDescription>Pillanat, töltöm a haladásodat...</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                </CardContent>
-            </Card>
-        )
-    }
-
-    if (!progressData || progressData.length === 0) {
-        return (
-            <Card>
-                <CardHeader>
-                    <CardTitle>Haladásom</CardTitle>
-                    <CardDescription>Itt fogod látni, hol tartasz a kurzusban.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">Még nem kezdted el a kurzust. Vágj bele!</p>
-                </CardContent>
-            </Card>
+             <div className="flex items-center justify-center p-8">
+                <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+             </div>
         )
     }
 
@@ -71,42 +52,43 @@ function ProgressCard() {
     const totalQuizzes = pythonCourse.length;
     const totalCompletableItems = totalLessons + totalQuizzes;
 
-    const completedLessonsCount = progressData.reduce((acc, prog) => acc + (prog.completedLessons?.length || 0), 0);
-    const completedQuizzesCount = progressData.reduce((acc, prog) => acc + (prog.completedQuizzes?.length || 0), 0);
+    const completedLessonsCount = progressData?.reduce((acc, prog) => acc + (prog.completedLessons?.length || 0), 0) || 0;
+    const completedQuizzesCount = progressData?.reduce((acc, prog) => acc + (prog.completedQuizzes?.length || 0), 0) || 0;
     const completedItems = completedLessonsCount + completedQuizzesCount;
     
     const overallProgress = totalCompletableItems > 0 ? (completedItems / totalCompletableItems) * 100 : 0;
-
+    const highestScore = progressData ? Math.max(0, ...progressData.map(p => Object.values(p.quizScores || {})).flat()) : 0;
 
     return (
-        <Card>
+        <div className="flex flex-col h-full">
             <CardHeader>
                 <CardTitle>Haladásom</CardTitle>
                 <CardDescription>A teljes kurzus {Math.round(overallProgress)}%-át végezted el.</CardDescription>
             </CardHeader>
-            <CardContent>
-                <Progress value={overallProgress} className="h-2 mb-4" />
-                <ul className="space-y-2">
-                    {pythonCourse.map(module => {
-                        const moduleProgress = progressData.find(p => p.moduleId === module.id);
-                        const completedInModule = moduleProgress?.completedLessons?.length || 0;
-                        const lessonsInModule = module.lessons.length;
-                        const modulePercentage = lessonsInModule > 0 ? (completedInModule / lessonsInModule) * 100 : 0;
-                        const isModuleComplete = (moduleProgress?.completedQuizzes || []).includes(module.id);
-                        
-                        return (
-                             <li key={module.id} className="text-sm text-muted-foreground">
-                                <div className="flex justify-between">
-                                    <span>{module.title}</span>
-                                    <span className="font-semibold">{isModuleComplete ? '100%' : `${Math.round(modulePercentage)}%`}</span>
-                                </div>
-                                <Progress value={isModuleComplete ? 100 : modulePercentage} className="h-1 mt-1" />
-                            </li>
-                        )
-                    })}
-                </ul>
+            <CardContent className="flex-grow">
+                <Progress value={overallProgress} className="h-2 mb-6" />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                    <div>
+                        <CheckCircle2 className="w-8 h-8 mx-auto text-green-500 mb-2" />
+                        <p className="font-bold text-2xl">{completedLessonsCount}</p>
+                        <p className="text-sm text-muted-foreground">Elvégzett lecke</p>
+                    </div>
+                    <div>
+                        <HelpCircle className="w-8 h-8 mx-auto text-blue-500 mb-2" />
+                        <p className="font-bold text-2xl">{completedQuizzesCount}</p>
+                        <p className="text-sm text-muted-foreground">Teljesített kvíz</p>
+                    </div>
+                    <div>
+                        <Trophy className="w-8 h-8 mx-auto text-amber-500 mb-2" />
+                        <p className="font-bold text-2xl">{highestScore}%</p>
+                        <p className="text-sm text-muted-foreground">Legjobb pontszám</p>
+                    </div>
+                </div>
             </CardContent>
-        </Card>
+             <CardFooter>
+                 <BadgesCard />
+             </CardFooter>
+        </div>
     );
 }
 
@@ -120,37 +102,29 @@ function BadgesCard() {
     }, [user, firestore]);
     const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
 
-    if (isLoading || initialising) return <p>Betöltés...</p>;
-
     const completedModules = progressData?.filter(p => (p.completedQuizzes || []).includes(p.moduleId)) || [];
 
     return (
-         <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <Star className="w-5 h-5 text-amber-500" />
-                    Jelvényeim
-                </CardTitle>
-                <CardDescription>Teljesítsd a modulokat, hogy megszerezd őket!</CardDescription>
-            </CardHeader>
-            <CardContent>
-                {completedModules.length > 0 ? (
+         <div className="w-full">
+            <h4 className="font-semibold text-sm mb-2 text-muted-foreground">Jelvényeim</h4>
+            {isLoading || initialising ? <p>Betöltés...</p> : (
+                completedModules.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                         {completedModules.map(p => {
                             const module = pythonCourse.find(m => m.id === p.moduleId);
                             return (
-                                <div key={p.id} className="flex flex-col items-center text-center p-2 bg-secondary rounded-lg w-20">
+                                <div key={p.id} className="flex flex-col items-center text-center p-2 bg-secondary rounded-lg w-20" title={module?.title || 'Jelvény'}>
                                     <Star className="w-8 h-8 text-amber-500 fill-amber-400" />
-                                    <span className="text-xs mt-1 font-semibold">{module?.title || 'Jelvény'}</span>
+                                    <span className="text-xs mt-1 font-semibold truncate w-full">{module?.title || 'Jelvény'}</span>
                                 </div>
                             )
                         })}
                     </div>
                 ) : (
-                    <p className="text-muted-foreground">Még nincsenek jelvényeid. Kezdj el tanulni!</p>
-                )}
-            </CardContent>
-        </Card>
+                    <p className="text-sm text-muted-foreground">Teljesítsd a modulokat, hogy megszerezd őket!</p>
+                )
+            )}
+        </div>
     )
 }
 
@@ -195,30 +169,28 @@ export default function DashboardPage() {
         </div>
       </header>
       <main className="container mx-auto p-4 md:p-8 grid gap-8">
-        <h1 className="text-4xl font-bold font-headline">Műszerfal</h1>
-
-        <div className="grid md:grid-cols-3 gap-8">
-            <Card className="md:col-span-2">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <BookOpen className="w-6 h-6 text-primary" />
-                        Python Kurzus
-                    </CardTitle>
-                    <CardDescription>Folytasd a Python programozás alapjainak elsajátítását az interaktív kurzusunkkal.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Button asChild size="lg">
-                        <Link href="/">
-                            Kurzus folytatása <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                    </Button>
-                </CardContent>
-            </Card>
-            <div className="space-y-8">
-                <BadgesCard />
+        <div>
+            <h1 className="text-4xl font-bold font-headline">Üdvözlünk újra, {user.displayName?.split(' ')[0] || user.email?.split('@')[0]}!</h1>
+            <p className="text-muted-foreground mt-2">Folytasd a tanulást ott, ahol abbahagytad, és kövesd nyomon a haladásodat.</p>
+        </div>
+        
+        <Card className="grid md:grid-cols-2 overflow-hidden">
+            <div className="p-8 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-primary/10 to-transparent">
+                 <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                    <BookOpen className="w-7 h-7 text-primary" />
+                    Python Kurzus
+                </CardTitle>
+                <CardDescription className="mt-2 mb-6">Folytasd a Python programozás alapjainak elsajátítását az interaktív kurzusunkkal.</CardDescription>
+                <Button asChild size="lg" className="self-start">
+                    <Link href="/">
+                        Kurzus folytatása <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+            </div>
+            <div className="flex flex-col border-t md:border-t-0 md:border-l">
                 <ProgressCard />
             </div>
-        </div>
+        </Card>
 
         <div>
             <CodeDoctor />
@@ -228,3 +200,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+
