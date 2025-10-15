@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview AI ágens, ami egy teljes tananyag modult generál leckékkel és kvízzel.
@@ -7,8 +8,24 @@ import { ai } from '@/ai/genkit';
 import { GenerateModuleInputSchema, GenerateModuleOutputSchema, type GenerateModuleInput, type GenerateModuleOutput } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 
-export async function generateModule(input: GenerateModuleInput): Promise<GenerateModuleOutput> {
-  return generateModuleFlow(input);
+export async function generateModule(input: { topic: string }): Promise<GenerateModuleOutput> {
+    const moduleId = `module-${uuidv4()}`;
+    const lessonCount = 4;
+    const quizCount = 4;
+
+    const lessonIds = Array.from({ length: lessonCount }, () => `${moduleId}-lesson-${uuidv4()}`);
+    const questionIds = Array.from({ length: quizCount }, () => `${moduleId}-quiz-${uuidv4()}`);
+    
+    const augmentedInput: GenerateModuleInput = {
+      ...input,
+      moduleId,
+      lessonCount,
+      quizCount,
+      lessonIds,
+      questionIds
+    };
+  
+  return generateModuleFlow(augmentedInput);
 }
 
 const prompt = ai.definePrompt({
@@ -55,25 +72,8 @@ const generateModuleFlow = ai.defineFlow(
     outputSchema: GenerateModuleOutputSchema,
   },
   async (input) => {
-    // Generate all necessary IDs beforehand
-    const moduleId = `module-${uuidv4()}`;
-    const lessonCount = 4; // Or a random number between 3 and 5
-    const quizCount = 4;   // Or a random number between 3 and 5
-
-    const lessonIds = Array.from({ length: lessonCount }, () => `${moduleId}-lesson-${uuidv4()}`);
-    const questionIds = Array.from({ length: quizCount }, () => `${moduleId}-quiz-${uuidv4()}`);
-
-    const augmentedInput = {
-      ...input,
-      moduleId,
-      lessonCount,
-      quizCount,
-      lessonIds,
-      questionIds
-    };
-    
     try {
-        const { output } = await prompt(augmentedInput);
+        const { output } = await prompt(input);
         if (!output) {
           throw new Error('Az AI nem adott vissza érvényes kimenetet.');
         }
@@ -82,7 +82,7 @@ const generateModuleFlow = ai.defineFlow(
         console.error("Hiba a modul generálása során:", error);
         // Return a valid, but empty/error structure to prevent client-side crashes
         return {
-            id: `error-${Date.now()}`,
+            id: input.moduleId || `error-${Date.now()}`,
             title: "Sikertelen generálás",
             description: "Hiba történt a modul létrehozása közben. Kérlek, próbáld újra.",
             lessons: [],

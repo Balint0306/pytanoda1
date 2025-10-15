@@ -56,6 +56,11 @@ export type GenerateTaskOutput = z.infer<typeof GenerateTaskOutputSchema>;
 // Module Generator
 export const GenerateModuleInputSchema = z.object({
   topic: z.string().describe("A téma, amiről a modult generálni kell."),
+  moduleId: z.string(),
+  lessonCount: z.number(),
+  quizCount: z.number(),
+  lessonIds: z.array(z.string()),
+  questionIds: z.array(z.string()),
 });
 export type GenerateModuleInput = z.infer<typeof GenerateModuleInputSchema>;
 
