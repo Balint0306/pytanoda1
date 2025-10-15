@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { type Difficulty } from "@/lib/types";
 import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { useCallback } from "react";
 
 
 interface LessonViewProps {
@@ -32,10 +33,8 @@ export function LessonView({
   const { toast } = useToast();
   const [task, setTask] = React.useState<LessonTask | null>(null);
   const [isGenerating, setIsGenerating] = React.useState(true);
-  const [key, setKey] = React.useState(lesson.id);
+  const [taskKey, setTaskKey] = React.useState(lesson.id);
   const [difficulty, setDifficulty] = React.useState<Difficulty>("easy");
-
-  const isTaskCorrectlySolved = React.useRef(isCompleted);
 
   const handleTaskCorrect = () => {
     if (!isCompleted) {
@@ -43,10 +42,9 @@ export function LessonView({
     }
   };
   
-  const generateNewTask = async (newDifficulty: Difficulty) => {
+  const runTaskGeneration = useCallback(async (newDifficulty: Difficulty) => {
     setIsGenerating(true);
-    isTaskCorrectlySolved.current = false;
-    setTask(null);
+    setTask(null); // Clear previous task immediately
     try {
       const lessonContent = lesson.content
         .map((c) =>
@@ -55,13 +53,16 @@ export function LessonView({
             : `\`\`\`python\n${c.code}\n\`\`\``
         )
         .join("\n");
+        
       const generatedTask = await generateTask({
         lessonTitle: lesson.title,
         lessonContent: lessonContent,
         difficulty: newDifficulty,
       });
+
       setTask(generatedTask);
-      setKey(`${lesson.id}-${newDifficulty}-${Date.now()}`);
+      setTaskKey(`${lesson.id}-${newDifficulty}-${Date.now()}`);
+
     } catch (error) {
       console.error("Failed to generate task:", error);
       toast({
@@ -69,28 +70,28 @@ export function LessonView({
         title: "Hiba történt!",
         description: "Nem sikerült új feladatot generálni. Kérlek, próbáld újra.",
       });
+      setTask(null); // Ensure no broken task is displayed
     } finally {
       setIsGenerating(false);
     }
-  };
+  }, [lesson.id, lesson.title, lesson.content, toast]);
 
+
+  // Effect for initial task generation when lesson changes
   React.useEffect(() => {
     setDifficulty('easy');
-    isTaskCorrectlySolved.current = false;
-    generateNewTask('easy');
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lesson.id]);
+    runTaskGeneration('easy');
+  }, [lesson.id, runTaskGeneration]);
 
 
   const handleDifficultyChange = (newDifficulty: Difficulty) => {
     setDifficulty(newDifficulty);
-    generateNewTask(newDifficulty);
+    runTaskGeneration(newDifficulty);
   }
-  
-  React.useEffect(() => {
-    isTaskCorrectlySolved.current = isCompleted;
-  }, [isCompleted])
 
+  const handleRegenerateClick = () => {
+    runTaskGeneration(difficulty);
+  }
 
   return (
     <div className="prose prose-lg max-w-none dark:prose-invert">
@@ -129,7 +130,7 @@ export function LessonView({
                     </SelectContent>
                 </Select>
             </div>
-            <Button variant="outline" size="icon" onClick={() => generateNewTask(difficulty)} disabled={isGenerating} aria-label="Új feladat generálása">
+            <Button variant="outline" size="icon" onClick={handleRegenerateClick} disabled={isGenerating} aria-label="Új feladat generálása">
                 <RefreshCw className="h-4 w-4" />
             </Button>
         </div>
@@ -143,7 +144,7 @@ export function LessonView({
             <Skeleton className="h-32 w-full" />
           </div>
         )}
-        {task && !isGenerating && <TaskChecker task={task} onTaskCorrect={handleTaskCorrect} key={key} />}
+        {task && !isGenerating && <TaskChecker task={task} onTaskCorrect={handleTaskCorrect} key={taskKey} />}
 
         <div className="flex items-center gap-4 mt-8">
             <Button onClick={onNextLesson} size="lg" variant="accent" disabled={!isCompleted}>
