@@ -87,43 +87,52 @@ export default function Home() {
       setCompletedLessons(allCompletedLessons);
       setCompletedQuizzes(allCompletedQuizzes);
       setQuizScores(allQuizScores);
-      if(lastActive) {
+      if(lastActive && !activeItem) {
         setActiveItem(lastActive);
       }
     }
-  }, [progressData]);
+  }, [progressData, activeItem]);
 
   React.useEffect(() => {
     if (contentRef.current) {
       contentRef.current.scrollTop = 0;
     }
   }, [activeItem]);
-
-  const updateProgress = async (moduleId: string, updates: Partial<UserProgress>) => {
+  
+  const updateProgress = React.useCallback(async (moduleId: string, updates: Partial<UserProgress>) => {
     if (!user) return;
     const progressRef = doc(firestore, 'users', user.uid, 'progress', moduleId);
+    
+    // We get a snapshot of the progress data from the hook
     const existingProgress = progressData?.find(p => p.id === moduleId) || {
       id: moduleId,
       moduleId: moduleId,
-      completedLessons: [],
-      completedQuizzes: [],
-      quizScores: {},
+      completedLessons: Array.from(completedLessons).filter(id => course.find(m => m.id === moduleId)?.lessons.some(l => l.id === id)),
+      completedQuizzes: Array.from(completedQuizzes).filter(id => id === moduleId),
+      quizScores: quizScores,
     };
 
     const newProgress = { ...existingProgress, ...updates };
 
     await setDoc(progressRef, newProgress, { merge: true });
-  };
+  }, [user, firestore, progressData, completedLessons, completedQuizzes, quizScores, course]);
+
+  React.useEffect(() => {
+    if (activeItem && user) {
+        const { type, itemId, moduleId } = activeItem;
+        updateProgress(moduleId, { lastViewed: { type, itemId }});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeItem, user]);
   
   const handleSelectItem = (type: 'lesson' | 'quiz', moduleId: string, itemId: string) => {
     const newActiveItem = { type, moduleId, itemId };
     setActiveItem(newActiveItem);
-    if(user) {
-        updateProgress(moduleId, { lastViewed: { type, itemId }});
-    }
   };
 
   const handleCompleteLesson = (lessonId: string) => {
+    if (completedLessons.has(lessonId)) return;
+    
     const newCompleted = new Set(completedLessons);
     newCompleted.add(lessonId);
     setCompletedLessons(newCompleted);
@@ -328,6 +337,9 @@ function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (modu
     setIsGenerating(true);
     try {
       const newModule = await generateModule({ topic, lessonCount: lessonCount[0] });
+       if (!newModule || !newModule.title || newModule.title === "Sikertelen generálás") {
+        throw new Error("A modul generálása nem sikerült, az AI nem adott vissza érvényes modult.")
+      }
       onModuleGenerated(newModule);
       toast({
         title: 'Siker!',
