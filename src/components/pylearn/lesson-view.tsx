@@ -2,7 +2,7 @@
 
 import type { Lesson, LessonTask } from "@/lib/courses";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, RefreshCw } from "lucide-react";
 import { TaskChecker } from "./task-checker";
 import { generateTask } from "@/ai/flows/generate-task-flow";
 import * as React from "react";
@@ -34,18 +34,19 @@ export function LessonView({
   const [key, setKey] = React.useState(lesson.id);
   const [difficulty, setDifficulty] = React.useState<Difficulty>("easy");
 
-  const isTaskCorrectlySolved = React.useRef(false);
-  isTaskCorrectlySolved.current = isCompleted;
+  const isTaskCorrectlySolved = React.useRef(isCompleted);
 
   const handleTaskCorrect = () => {
-    if (!isTaskCorrectlySolved.current) {
+    if (!isCompleted) {
       onComplete();
-      isTaskCorrectlySolved.current = true;
     }
   };
   
   const generateNewTask = React.useCallback(async (newDifficulty: Difficulty) => {
     setIsGenerating(true);
+    // Reset completion status for the new task
+    isTaskCorrectlySolved.current = false; 
+    setTask(null); // Clear previous task to show skeleton
     try {
       const lessonContent = lesson.content
         .map((c) =>
@@ -73,17 +74,25 @@ export function LessonView({
     }
   }, [lesson, toast]);
 
+  // When lesson changes, reset everything
   React.useEffect(() => {
     setDifficulty('easy');
-    setTask(null);
     isTaskCorrectlySolved.current = false;
     generateNewTask('easy');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson.id]);
 
+  // Handle re-generating task when difficulty changes
   const handleDifficultyChange = (newDifficulty: Difficulty) => {
     setDifficulty(newDifficulty);
     generateNewTask(newDifficulty);
   }
+  
+  // Keep track of completion state from parent
+  React.useEffect(() => {
+    isTaskCorrectlySolved.current = isCompleted;
+  }, [isCompleted])
+
 
   return (
     <div className="prose prose-lg max-w-none dark:prose-invert">
@@ -108,7 +117,7 @@ export function LessonView({
       })}
 
       <div className="mt-12 not-prose">
-        <div className="flex items-center gap-4 mb-6">
+        <div className="flex items-end gap-2 mb-6">
             <div className="grid w-full max-w-[200px] items-center gap-1.5">
                 <Label htmlFor="difficulty">Nehézség</Label>
                  <Select value={difficulty} onValueChange={(value) => handleDifficultyChange(value as Difficulty)} disabled={isGenerating}>
@@ -122,6 +131,9 @@ export function LessonView({
                     </SelectContent>
                 </Select>
             </div>
+            <Button variant="outline" size="icon" onClick={() => generateNewTask(difficulty)} disabled={isGenerating} aria-label="Új feladat generálása">
+                <RefreshCw className="h-4 w-4" />
+            </Button>
         </div>
 
 
