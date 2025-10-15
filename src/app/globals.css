@@ -1,8 +1,7 @@
+@import 'prismjs/themes/prism-tomorrow.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import 'prismjs/themes/prism-tomorrow.css';
 
 body {
   font-family: Arial, Helvetica, sans-serif;
