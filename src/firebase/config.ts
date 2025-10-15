@@ -1,12 +1,13 @@
+
 // This file is intentionally left blank. 
 // The Firebase configuration will be populated during the build process.
 // For local development, you can add your Firebase configuration here.
 
 export const firebaseConfig = {
-    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+    projectId: "studio-1312627396-a2260",
+    appId: "1:23732556555:web:d8d2f6ddbcdc5169eb880e",
+    apiKey: "AIzaSyAeRf_JqOMTxs5PfNfMcy-2ZPOsNYGKZnw",
+    authDomain: "studio-1312627396-a2260.firebaseapp.com",
+    measurementId: "",
+    messagingSenderId: "23732556555",
 };
