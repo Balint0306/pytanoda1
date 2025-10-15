@@ -47,14 +47,19 @@ const generateTaskFlow = ai.defineFlow(
     outputSchema: GenerateTaskOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    if (output) {
-      output.initialCode = '';
-      return output;
+    try {
+      const { output } = await prompt(input);
+      if (output) {
+        output.initialCode = '';
+        return output;
+      }
+      throw new Error("Az AI nem adott vissza érvényes kimenetet.");
+    } catch (error) {
+      console.error("Hiba a generateTaskFlow során:", error);
+      return {
+        description: 'Hoppá! Az AI jelenleg túlterhelt, vagy hiba történt a feladat generálása közben. Kérlek, próbáld újra egy kicsit később.',
+        initialCode: '',
+      };
     }
-    return {
-      description: 'Hiba történt a feladat generálása közben. Kérlek, próbáld újra!',
-      initialCode: '',
-    };
   }
 );
