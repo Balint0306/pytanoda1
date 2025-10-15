@@ -86,7 +86,7 @@ const LessonSchema = z.object({
 });
 
 export const GenerateModuleOutputSchema = z.object({
-    id: z.string().describe("Egyedi azonosító a modulnak, pl. 'module-1'"),
+    id: z.string().describe("A modul előre generált egyedi azonosítója."),
     title: z.string().describe("A modul címe."),
     description: z.string().describe("Rövid leírás a modulról."),
     lessons: z.array(LessonSchema).min(3).max(5).describe("Egy tömb, ami 3-5 leckét tartalmaz."),

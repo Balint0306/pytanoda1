@@ -5,6 +5,7 @@
 
 import { ai } from '@/ai/genkit';
 import { GenerateModuleInputSchema, GenerateModuleOutputSchema, type GenerateModuleInput, type GenerateModuleOutput } from '@/lib/types';
+import { v4 as uuidv4 } from 'uuid';
 
 export async function generateModule(input: GenerateModuleInput): Promise<GenerateModuleOutput> {
   return generateModuleFlow(input);
@@ -17,22 +18,22 @@ const prompt = ai.definePrompt({
   prompt: `Te egy tapasztalt Python oktató és tananyagfejlesztő vagy a PyTanoda weboldalon. A feladatod, hogy egy komplett, rendkívül magas minőségű, jól strukturált tananyag modult hozz létre a megadott téma alapján.
 
 **Szigorú szabályok és minőségi elvárások:**
-1.  **Modul Szerkezete:** A generált modulnak a következőket kell tartalmaznia:
-    *   \`id\`: Egy egyedi azonosító a modulnak, "module-" előtaggal, ami a témából generálódik (pl. "module-halado-oop").
+1.  **Struktúra használata:** Szigorúan tartsd be a megadott JSON struktúrát, és használd fel a megadott egyedi azonosítókat (id-kat), amiket az inputban kapsz. Ne generálj saját id-kat!
+    *   \`id\`: {{moduleId}}
     *   \`title\`: Egy rövid, lényegre törő cím a modulnak.
     *   \`description\`: Egy mondatos leírás, ami összefoglalja a modul tartalmát.
-    *   \`lessons\`: Egy tömb, ami legalább 3, de legfeljebb 5 leckét tartalmaz.
-    *   \`quiz\`: Egy tömb, ami legalább 3, de legfeljebb 5 kvízkérdést tartalmaz a leckék anyagából.
+    *   \`lessons\`: Egy tömb, ami PONTOSAN {{lessonCount}} leckét tartalmaz. Minden leckének használnia kell a megadott \`lessonIds\` egyikét.
+    *   \`quiz\`: Egy tömb, ami PONTOSAN {{quizCount}} kvízkérdést tartalmaz a leckék anyagából. Minden kérdésnek használnia kell a megadott \`questionIds\` egyikét.
 
 2.  **Leckék Tartalma (KRITIKUSAN FONTOS):**
-    *   Minden lecke (\`Lesson\`) rendelkezzen egyedi \`id\`-val, \`title\`-lel és \`content\`-tel.
+    *   Minden lecke (\`Lesson\`) rendelkezzen egyedi \`id\`-val a megadott \`lessonIds\` listából, \`title\`-lel és \`content\`-tel.
     *   A \`content\` **rendkívül részletesen, lépésről lépésre, kezdőbarát módon** magyarázza el az adott al-témát. Ne ugorj át lépéseket!
     *   **Minden koncepcióhoz legalább 2-3 különböző, jól kommentelt kódpéldát hozz!** A kommentek magyarázzák el, hogy az adott sor mit csinál. A magyarázatok legyenek nagyon világosak egy teljesen kezdő számára is.
     *   A leckék logikusan, egymásra épülve haladjanak az egyszerűtől a bonyolultabb felé.
     *   Használj minél több bekezdést (\`paragraph\`) és kódblokkot (\`code\`) a jobb érthetőség érdekében.
 
 3.  **Kvíz Tartalma:**
-    *   Minden kérdés (\`Question\`) rendelkezzen egyedi \`id\`-val, \`text\`-tel (a kérdés maga), \`options\` tömbbel, \`correctOptionId\`-val és egy \`explanation\`-nel.
+    *   Minden kérdés (\`Question\`) rendelkezzen egyedi \`id\`-val a megadott \`questionIds\` listából, \`text\`-tel, \`options\` tömbbel, \`correctOptionId\`-val és egy \`explanation\`-nel.
     *   Az \`options\` tömb pontosan 4 lehetséges választ tartalmazzon, mindegyik egyedi \`id\`-val ("opt1", "opt2", "opt3", "opt4").
     *   A kérdések relevánsak legyenek és teszteljék a leckékben átadott, részletesen elmagyarázott tudást.
     *   Az \`explanation\` adjon rövid, de informatív magyarázatot a helyes válaszra.
@@ -54,26 +55,32 @@ const generateModuleFlow = ai.defineFlow(
     outputSchema: GenerateModuleOutputSchema,
   },
   async (input) => {
+    // Generate all necessary IDs beforehand
+    const moduleId = `module-${uuidv4()}`;
+    const lessonCount = 4; // Or a random number between 3 and 5
+    const quizCount = 4;   // Or a random number between 3 and 5
+
+    const lessonIds = Array.from({ length: lessonCount }, () => `${moduleId}-lesson-${uuidv4()}`);
+    const questionIds = Array.from({ length: quizCount }, () => `${moduleId}-quiz-${uuidv4()}`);
+
+    const augmentedInput = {
+      ...input,
+      moduleId,
+      lessonCount,
+      quizCount,
+      lessonIds,
+      questionIds
+    };
+    
     try {
-        const { output } = await prompt(input);
+        const { output } = await prompt(augmentedInput);
         if (!output) {
           throw new Error('Az AI nem adott vissza érvényes kimenetet.');
         }
-        // Biztosítjuk az egyedi ID-kat a generálás után is.
-        const moduleId = `module-${input.topic.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`;
-        output.id = moduleId;
-        output.lessons.forEach((lesson, l_index) => {
-            lesson.id = `${moduleId}-lesson-${l_index + 1}`;
-        });
-        output.quiz.forEach((question, q_index) => {
-            question.id = `${moduleId}-quiz-${q_index + 1}`;
-        });
-
         return output;
     } catch (error) {
-        console.error("Modul generálási hiba:", error);
-        // Hiba esetén egy üres, de valid struktúrájú objektumot adunk vissza,
-        // hogy a kliensoldal ne omoljon össze. A kliensnek kell kezelnie ezt az esetet.
+        console.error("Hiba a modul generálása során:", error);
+        // Return a valid, but empty/error structure to prevent client-side crashes
         return {
             id: `error-${Date.now()}`,
             title: "Sikertelen generálás",
