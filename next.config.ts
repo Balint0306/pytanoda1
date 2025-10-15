@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  devIndicators: {
+  experimental: {
     allowedDevOrigins: ["*.cloudworkstations.dev"],
   },
   images: {

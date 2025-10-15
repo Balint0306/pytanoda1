@@ -10,8 +10,8 @@ import { type TaskCheckResult } from "@/lib/types";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { cn } from "@/lib/utils";
 import Editor from "react-simple-code-editor";
-import { highlight, languages } from 'react-simple-code-editor/lib/core';
-import 'react-simple-code-editor/lib/themes/prism-tomorrow.css';
+import { highlight, languages } from 'prismjs/components/prism-core';
+import 'prismjs/themes/prism-tomorrow.css';
 import 'prismjs/components/prism-python';
 
 
