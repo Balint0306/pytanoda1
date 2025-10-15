@@ -57,6 +57,9 @@ const taskCheckFlow = ai.defineFlow(
     }
 
     const { output } = await prompt(input);
-    return output!;
+    if (!output) {
+      throw new Error("A feladat ellenőrzése során nem sikerült érvényes választ kapni az AI-tól.");
+    }
+    return output;
   }
 );
