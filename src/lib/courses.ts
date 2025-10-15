@@ -78,7 +78,7 @@ export const pythonCourse: Course = [
           },
           {
             type: "code",
-            code: `nev = "Gábor"\nkor = 30\n\nprint(type(nev))  # <class 'str'>\nprint(type(kor))  # <class 'int'>`
+            code: `nev = "Bálint"\nkor = 30\n\nprint(type(nev))  # <class 'str'>\nprint(type(kor))  # <class 'int'>`
           }
         ]
       },
@@ -108,7 +108,7 @@ export const pythonCourse: Course = [
           },
           {
               type: "code",
-              code: `keresztnev = "John"\nvezeteknev = "Doe"\n\n# A szóközre is szükség van a nevek között, azt is hozzá kell fűzni.\nteljes_nev = vezeteknev + " " + keresztnev \nprint(teljes_nev) # Kiírja: Doe John`
+              code: `keresztnev = "Bálint"\nvezeteknev = "Kovács"\n\n# A szóközre is szükség van a nevek között, azt is hozzá kell fűzni.\nteljes_nev = vezeteknev + " " + keresztnev \nprint(teljes_nev) # Kiírja: Kovács Bálint`
           }
         ]
       },
@@ -445,7 +445,7 @@ for i in range(10, -1, -2):
             },
             {
               type: "code",
-              code: `nevek = ["Anna", "Béla", "Cecília"]\nprint("A lista hossza:", len(nevek)) # 3\n\n# Lista bejárása indexekkel\nfor i in range(len(nevek)):\n    print(f"A {i}. indexű elem: {nevek[i]}")`
+              code: `nevek = ["Laura", "Bálint", "Cecília"]\nprint("A lista hossza:", len(nevek)) # 3\n\n# Lista bejárása indexekkel\nfor i in range(len(nevek)):\n    print(f"A {i}. indexű elem: {nevek[i]}")`
             }
         ]
       },
@@ -613,7 +613,7 @@ for i in range(10, -1, -2):
             },
             {
               type: "code",
-              code: `# Függvény definiálása egy 'nev' paraméterrel\ndef udvozol_nevvel(nev):\n    # A 'nev' változó a függvényen belül használható\n    print(f"Szia, {nev}!")\n\n# Függvény hívása különböző argumentumokkal\nudvozol_nevvel("Aliz")\nudvozol_nevvel("Béla")`
+              code: `# Függvény definiálása egy 'nev' paraméterrel\ndef udvozol_nevvel(nev):\n    # A 'nev' változó a függvényen belül használható\n    print(f"Szia, {nev}!")\n\n# Függvény hívása különböző argumentumokkal\nudvozol_nevvel("Laura")\nudvozol_nevvel("Bálint")`
             }
         ]
       },
@@ -641,7 +641,7 @@ for i in range(10, -1, -2):
             },
             {
                 type: "code",
-                code: `# 1. Pozíciós argumentumok (a sorrend számít!)\ndef elvon(a, b):\n    return a - b\n\nprint(elvon(10, 3)) # 7\nprint(elvon(3, 10)) # -7\n\n# 2. Kulcsszavas argumentumok (a sorrend nem számít)\ndef teljes_nev(keresztnev, vezeteknev):\n    print(f"A név: {vezeteknev} {keresztnev}")\n\nteljes_nev(vezeteknev="Kovács", keresztnev="Anna") # A sorrend felcserélhető\n\n# 3. Alapértelmezett argumentum\ndef udvozol(nev, udvozles="Szia"):\n    print(f"{udvozles}, {nev}!")\n\n# Ha nem adjuk meg az 'udvozles' argumentumot, az alapértelmezettet használja\nudvozol("Péter") # Szia, Péter!\n\n# De felülírhatjuk, ha akarjuk\nudvozol("Katalin", "Jó napot") # Jó napot, Katalin!`
+                code: `# 1. Pozíciós argumentumok (a sorrend számít!)\ndef elvon(a, b):\n    return a - b\n\nprint(elvon(10, 3)) # 7\nprint(elvon(3, 10)) # -7\n\n# 2. Kulcsszavas argumentumok (a sorrend nem számít)\ndef teljes_nev(keresztnev, vezeteknev):\n    print(f"A név: {vezeteknev} {keresztnev}")\n\nteljes_nev(vezeteknev="Kovács", keresztnev="Laura") # A sorrend felcserélhető\n\n# 3. Alapértelmezett argumentum\ndef udvozol(nev, udvozles="Szia"):\n    print(f"{udvozles}, {nev}!")\n\n# Ha nem adjuk meg az 'udvozles' argumentumot, az alapértelmezettet használja\nudvozol("Bálint") # Szia, Bálint!\n\n# De felülírhatjuk, ha akarjuk\nudvozol("Laura", "Jó napot") # Jó napot, Laura!`
             }
         ]
       }
@@ -975,7 +975,7 @@ for i in range(10, -1, -2):
             },
             {
                 type: "code",
-                code: `# Egy egyszerű 'Kutya' osztály definiálása a "class" kulcsszóval\nclass Kutya:\n    # Az inicializáló metódus (konstruktor), ami lefut, amikor létrehozunk egy objektumot\n    # A 'self' magára az objektumra utal, 'nev' és 'kor' pedig a kívülről kapott adatok\n    def __init__(self, nev, kor):\n        self.nev = nev # 'nev' tulajdonság beállítása\n        self.kor = kor   # 'kor' tulajdonság beállítása\n\n    # Egy metódus (az objektum viselkedése)\n    def ugat(self):\n        print(f"{self.nev} mondja: Vau!")\n\n# --- Objektumok létrehozása (Példányosítás) ---\n# Az osztály alapján létrehozunk két konkrét kutya objektumot\nkutyus1 = Kutya("Bodri", 5)\nkutyus2 = Kutya("Fifi", 2)\n\n# Tulajdonságok elérése a pont (.) operátorral\nprint(f"Az első kutya neve: {kutyus1.nev}")\nprint(f"A második kutya kora: {kutyus2.kor} év")\n\n# Metódus hívása\nkutyus1.ugat()\nkutyus2.ugat()`
+                code: `# Egy egyszerű 'Kutya' osztály definiálása a "class" kulcsszóval\nclass Kutya:\n    # Az inicializáló metódus (konstruktor), ami lefut, amikor létrehozunk egy objektumot\n    # A 'self' magára az objektumra utal, 'nev' és 'kor' pedig a kívülről kapott adatok\n    def __init__(self, nev, kor):\n        self.nev = nev # 'nev' tulajdonság beállítása\n        self.kor = kor   # 'kor' tulajdonság beállítása\n\n    # Egy metódus (az objektum viselkedése)\n    def ugat(self):\n        print(f"{self.nev} mondja: Vau!")\n\n# --- Objektumok létrehozása (Példányosítás) ---\n# Az osztály alapján létrehozunk két konkrét kutya objektumot\nkutyus1 = Kutya("Bálint", 5)\nkutyus2 = Kutya("Laura", 2)\n\n# Tulajdonságok elérése a pont (.) operátorral\nprint(f"Az első kutya neve: {kutyus1.nev}")\nprint(f"A második kutya kora: {kutyus2.kor} év")\n\n# Metódus hívása\nkutyus1.ugat()\nkutyus2.ugat()`
             }
         ]
       },
@@ -1044,7 +1044,7 @@ for i in range(10, -1, -2):
                 },
                 {
                     type: "code",
-                    code: `class Allat: # Szülőosztály\n    def __init__(self, nev):\n        self.nev = nev\n    \n    def eszik(self):\n        print(f"{self.nev} eszik.")\n\n# A zárójelben adjuk meg, hogy a Kutya az Allat osztálytól örököljön\nclass Kutya(Allat): # Leszármazott osztály\n    def ugat(self):\n        print("Vau!")\n\n# A Kutya objektumnak van 'nev' tulajdonsága és 'eszik' metódusa, mert örökölte.\nkutyus = Kutya("Bodri")\nkutyus.eszik() # Örökölt metódus az Allat osztályból\nkutyus.ugat() # Saját metódus`
+                    code: `class Allat: # Szülőosztály\n    def __init__(self, nev):\n        self.nev = nev\n    \n    def eszik(self):\n        print(f"{self.nev} eszik.")\n\n# A zárójelben adjuk meg, hogy a Kutya az Allat osztálytól örököljön\nclass Kutya(Allat): # Leszármazott osztály\n    def ugat(self):\n        print("Vau!")\n\n# A Kutya objektumnak van 'nev' tulajdonsága és 'eszik' metódusa, mert örökölte.\nkutyus = Kutya("Bálint")\nkutyus.eszik() # Örökölt metódus az Allat osztályból\nkutyus.ugat() # Saját metódus`
                 }
             ]
         },
