@@ -55,19 +55,42 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
     };
     
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        const editor = editorRef.current?._input as HTMLTextAreaElement;
+        if (!editor) return;
+
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+
+        // Auto-close parentheses
+        if (e.key === '(') {
+            e.preventDefault();
+            const newValue = code.substring(0, start) + '()' + code.substring(end);
+            setCode(newValue);
+            setTimeout(() => {
+                editor.selectionStart = editor.selectionEnd = start + 1;
+            }, 0);
+        }
+
+        // Auto-close double quotes
+        if (e.key === '"') {
+             e.preventDefault();
+            const newValue = code.substring(0, start) + '""' + code.substring(end);
+            setCode(newValue);
+            setTimeout(() => {
+                editor.selectionStart = editor.selectionEnd = start + 1;
+            }, 0);
+        }
+        
         if (e.key === 'Tab') {
             e.preventDefault();
-            const input = editorRef.current._input as HTMLTextAreaElement;
-            const start = input.selectionStart;
-            const end = input.selectionEnd;
             const value = code;
 
             const newValue = value.substring(0, start) + '    ' + value.substring(end);
             setCode(newValue);
 
             setTimeout(() => {
-                input.selectionStart = input.selectionEnd = start + 4;
-                input.focus();
+                editor.selectionStart = editor.selectionEnd = start + 4;
+                editor.focus();
             }, 0);
         }
     }
