@@ -8,7 +8,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, Sparkles, Terminal } from 'lucide-react';
 import { diagnoseCode } from '@/ai/flows/code-doctor-flow';
-import ReactMarkdown from 'react-markdown';
 import { Skeleton } from '../ui/skeleton';
 
 export function CodeDoctor() {
@@ -87,8 +86,8 @@ export function CodeDoctor() {
         {analysis && !isLoading && (
           <div>
             <h3 className="font-bold text-lg mb-2 font-headline">AI Elemzés:</h3>
-            <div className="prose prose-sm dark:prose-invert max-w-none p-4 bg-secondary/50 rounded-md">
-              <ReactMarkdown>{analysis}</ReactMarkdown>
+            <div className="prose prose-sm dark:prose-invert max-w-none p-4 bg-secondary/50 rounded-md" style={{whiteSpace: 'pre-wrap'}}>
+              {analysis}
             </div>
           </div>
         )}

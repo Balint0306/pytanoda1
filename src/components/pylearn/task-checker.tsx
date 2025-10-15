@@ -11,9 +11,8 @@ import { type TaskCheckResult } from "@/lib/types";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { cn } from "@/lib/utils";
 import Editor from "react-simple-code-editor";
-import { highlight, languages } from "prismjs";
+import { highlight, languages } from "prismjs/components/prism-core";
 import "prismjs/components/prism-python";
-import ReactMarkdown from 'react-markdown';
 
 
 interface TaskCheckerProps {
@@ -82,8 +81,8 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
                     <Sparkles className="text-primary w-6 h-6" />
                     Gyakorlati feladat
                 </h3>
-                <article className="prose prose-sm dark:prose-invert max-w-none mt-4">
-                    <ReactMarkdown>{task.description}</ReactMarkdown>
+                <article className="prose prose-sm dark:prose-invert max-w-none mt-4" style={{whiteSpace: 'pre-wrap'}}>
+                    {task.description}
                 </article>
             </div>
             <div className="px-6 pb-6 relative">

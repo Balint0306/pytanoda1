@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { Lesson, LessonTask } from "@/lib/courses";
@@ -13,10 +12,10 @@ import { type Difficulty } from "@/lib/types";
 import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { useCallback } from "react";
-import 'prismjs/components/prism-python';
+import Editor from "react-simple-code-editor";
 import { highlight, languages } from 'prismjs/components/prism-core';
+import 'prismjs/components/prism-python';
 import 'prismjs/themes/prism-tomorrow.css';
-import ReactMarkdown from "react-markdown";
 
 
 interface LessonViewProps {
@@ -102,20 +101,22 @@ export function LessonView({
       {lesson.content.map((item, index) => {
         if (item.type === "paragraph") {
           return (
-            <ReactMarkdown key={index} className="text-foreground/90 mb-4 text-base leading-relaxed">
+            <p key={index} className="text-foreground/90 mb-4 text-base leading-relaxed whitespace-pre-wrap">
               {item.text}
-            </ReactMarkdown>
+            </p>
           );
         }
         if (item.type === "code") {
           return (
-            <div key={index} className="relative my-6 not-prose">
-              <pre className="language-python rounded-lg !bg-slate-900" tabIndex={0}>
-                <code
-                    className="language-python"
-                    dangerouslySetInnerHTML={{ __html: highlight(item.code, languages.python, 'python')}}
+             <div key={index} className="code-editor my-6 not-prose">
+                <Editor
+                    value={item.code}
+                    onValueChange={() => {}}
+                    highlight={(code) => highlight(code, languages.python, 'python')}
+                    padding={16}
+                    readOnly
+                    className="min-h-fit"
                 />
-              </pre>
             </div>
           );
         }
