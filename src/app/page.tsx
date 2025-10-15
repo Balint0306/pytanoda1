@@ -103,19 +103,26 @@ export default function Home() {
     if (!user) return;
     const progressRef = doc(firestore, 'users', user.uid, 'progress', moduleId);
     
-    // We get a snapshot of the progress data from the hook
-    const existingProgress = progressData?.find(p => p.id === moduleId) || {
-      id: moduleId,
-      moduleId: moduleId,
-      completedLessons: Array.from(completedLessons).filter(id => course.find(m => m.id === moduleId)?.lessons.some(l => l.id === id)),
-      completedQuizzes: Array.from(completedQuizzes).filter(id => id === moduleId),
-      quizScores: quizScores,
+    // Get the existing progress from the data fetched by the hook
+    const existingProgress = progressData?.find(p => p.id === moduleId);
+
+    // Merge the new updates with the existing data to avoid overwriting
+    const newProgress: Partial<UserProgress> = {
+        ...existingProgress,
+        ...updates
     };
 
-    const newProgress = { ...existingProgress, ...updates };
-
+    // Ensure completedLessons is an array and merged correctly
+    if (updates.completedLessons) {
+        const combinedLessons = new Set([
+            ...(existingProgress?.completedLessons || []),
+            ...updates.completedLessons
+        ]);
+        newProgress.completedLessons = Array.from(combinedLessons);
+    }
+    
     await setDoc(progressRef, newProgress, { merge: true });
-  }, [user, firestore, progressData, completedLessons, completedQuizzes, quizScores, course]);
+  }, [user, firestore, progressData]);
 
   React.useEffect(() => {
     if (activeItem && user) {
@@ -131,17 +138,15 @@ export default function Home() {
   };
 
   const handleCompleteLesson = (lessonId: string) => {
-    if (completedLessons.has(lessonId)) return;
-    
+    if (completedLessons.has(lessonId) || !user || !activeItem) return;
+
     const newCompleted = new Set(completedLessons);
     newCompleted.add(lessonId);
     setCompletedLessons(newCompleted);
-
-    if (user && activeItem) {
-      updateProgress(activeItem.moduleId, {
+    
+    updateProgress(activeItem.moduleId, {
         completedLessons: Array.from(newCompleted).filter(id => course.find(m => m.id === activeItem.moduleId)?.lessons.some(l => l.id === id))
-      });
-    }
+    });
   };
 
   const handleNextLesson = () => {
