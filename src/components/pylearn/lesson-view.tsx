@@ -43,11 +43,10 @@ export function LessonView({
     }
   };
   
-  const generateNewTask = React.useCallback(async (newDifficulty: Difficulty) => {
+  const generateNewTask = async (newDifficulty: Difficulty) => {
     setIsGenerating(true);
-    // Reset completion status for the new task
-    isTaskCorrectlySolved.current = false; 
-    setTask(null); // Clear previous task to show skeleton
+    isTaskCorrectlySolved.current = false;
+    setTask(null);
     try {
       const lessonContent = lesson.content
         .map((c) =>
@@ -73,23 +72,21 @@ export function LessonView({
     } finally {
       setIsGenerating(false);
     }
-  }, [lesson, toast]);
+  };
 
-  // When lesson changes, reset everything and generate a new task
   React.useEffect(() => {
     setDifficulty('easy');
     isTaskCorrectlySolved.current = false;
     generateNewTask('easy');
-  }, [lesson.id, generateNewTask]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lesson.id]);
 
 
-  // Handle re-generating task when difficulty changes
   const handleDifficultyChange = (newDifficulty: Difficulty) => {
     setDifficulty(newDifficulty);
     generateNewTask(newDifficulty);
   }
   
-  // Keep track of completion state from parent
   React.useEffect(() => {
     isTaskCorrectlySolved.current = isCompleted;
   }, [isCompleted])
