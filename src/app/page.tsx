@@ -32,6 +32,7 @@ import { Label } from "@/components/ui/label";
 import { generateModule } from "@/ai/flows/generate-module-flow";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import Link from "next/link";
 
 
 type ActiveItem = {
@@ -221,6 +222,9 @@ export default function Home() {
             <ModuleGeneratorDialog 
               onModuleGenerated={(newModule) => setCourse(prev => [...prev, newModule])}
             />
+             <Button asChild variant="outline">
+                <Link href="/login">Bejelentkezés</Link>
+             </Button>
           </div>
         </header>
         <main className="flex-grow" style={{ height: "calc(100vh - 65px)" }}>
