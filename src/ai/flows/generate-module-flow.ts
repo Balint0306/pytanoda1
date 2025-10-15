@@ -17,7 +17,7 @@ export async function generateModule(input: { topic: string }): Promise<Generate
     const questionIds = Array.from({ length: quizCount }, () => `${moduleId}-quiz-${uuidv4()}`);
     
     const augmentedInput: GenerateModuleInput = {
-      ...input,
+      topic: input.topic,
       moduleId,
       lessonCount,
       quizCount,
