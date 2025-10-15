@@ -1,3 +1,4 @@
+
 'use client';
 
 import { CodeDoctor } from '@/components/pylearn/code-doctor';
@@ -8,6 +9,7 @@ import Link from 'next/link';
 import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { ArrowRight, BookOpen, Star } from 'lucide-react';
 
 export default function DashboardPage() {
   const { user, initialising, signOut } = useUser();
@@ -51,25 +53,46 @@ export default function DashboardPage() {
       <main className="container mx-auto p-4 md:p-8 grid gap-8">
         <h1 className="text-4xl font-bold font-headline">Műszerfal</h1>
 
-        <div className="grid md:grid-cols-2 gap-8">
-            <Card>
+        <div className="grid md:grid-cols-3 gap-8">
+            <Card className="md:col-span-2">
                 <CardHeader>
-                    <CardTitle>Haladásom</CardTitle>
-                    <CardDescription>Hamarosan itt láthatod a kurzusokban elért eredményeidet.</CardDescription>
+                    <CardTitle className="flex items-center gap-2">
+                        <BookOpen className="w-6 h-6 text-primary" />
+                        Python Kurzus
+                    </CardTitle>
+                    <CardDescription>Folytasd a Python programozás alapjainak elsajátítását az interaktív kurzusunkkal.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-muted-foreground">Fejlesztés alatt...</p>
+                    <Button asChild size="lg">
+                        <Link href="/">
+                            Kurzus folytatása <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
                 </CardContent>
             </Card>
-             <Card>
-                <CardHeader>
-                    <CardTitle>Jelvényeim</CardTitle>
-                    <CardDescription>Hamarosan itt gyűjtheted a megszerzett jelvényeket.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">Fejlesztés alatt...</p>
-                </CardContent>
-            </Card>
+            <div className="space-y-8">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Star className="w-5 h-5 text-amber-500" />
+                            Jelvényeim
+                        </CardTitle>
+                        <CardDescription>Teljesítsd a modulokat, hogy megszerezd őket!</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">Még nincsenek jelvényeid. Kezdj el tanulni!</p>
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Haladásom</CardTitle>
+                        <CardDescription>Itt fogod látni, hol tartasz a kurzusban.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">A haladásod automatikusan mentésre kerül, amint elkezded a leckéket.</p>
+                    </CardContent>
+                </Card>
+            </div>
         </div>
 
         <div>
