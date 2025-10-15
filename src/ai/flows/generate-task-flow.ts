@@ -26,6 +26,7 @@ const prompt = ai.definePrompt({
     -   **Közepes (medium):** Kicsit összetettebb szituáció, ami több koncepció kombinálását vagy egyszerű algoritmikus gondolkodást igényel.
     -   **Nehéz (hard):** Egy komplexebb, több lépésből álló probléma, ami a leckében tanultak kreatívabb alkalmazását kéri.
 4.  **Üres kezdőkód:** A kezdő kódnak (initialCode) **mindig egy üres stringnek ("") kell lennie**, hogy a diáknak mindent magának kelljen kitalálnia és beírnia.
+5.  **Formázás:** A feladat leírását (description) markdown formátumban add vissza a jobb olvashatóság érdekében. Használj listajeles felsorolást, vastagítást ahol szükséges.
 
 **A diák a következő leckét tanulmányozza:**
 - Cím: {{lessonTitle}}
@@ -36,7 +37,7 @@ const prompt = ai.definePrompt({
 
 **A kért nehézségi szint:** {{difficulty}}
 
-Generálj egy új, egyedi, történetalapú programozási feladatot a fenti szabályok alapján! A feladat leírása (description) legyen világos és markdown formázással tagolt a jobb olvashatóság érdekében.`,
+Generálj egy új, egyedi, történetalapú programozási feladatot a fenti szabályok alapján!`,
 });
 
 const generateTaskFlow = ai.defineFlow(
@@ -48,11 +49,9 @@ const generateTaskFlow = ai.defineFlow(
   async (input) => {
     const { output } = await prompt(input);
     if (output) {
-      // Biztosítjuk, hogy az initialCode mindig üres legyen.
       output.initialCode = '';
       return output;
     }
-    // Ha az output valamiért null, egy fallback értéket adunk vissza.
     return {
       description: 'Hiba történt a feladat generálása közben. Kérlek, próbáld újra!',
       initialCode: '',

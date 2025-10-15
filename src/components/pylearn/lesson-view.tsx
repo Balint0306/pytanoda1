@@ -34,25 +34,18 @@ export function LessonView({
   const [key, setKey] = React.useState(lesson.id);
   const [difficulty, setDifficulty] = React.useState<Difficulty>("easy");
 
-  // This ref helps to prevent calling onComplete multiple times for the same task.
   const isTaskCorrectlySolved = React.useRef(false);
+  isTaskCorrectlySolved.current = isCompleted;
 
   const handleTaskCorrect = () => {
-    // Only call onComplete if the task has not been marked as solved before.
     if (!isTaskCorrectlySolved.current) {
       onComplete();
       isTaskCorrectlySolved.current = true;
     }
   };
-
-  const generateNewTask = React.useCallback(async (isInitial = false) => {
+  
+  const generateNewTask = React.useCallback(async (newDifficulty: Difficulty) => {
     setIsGenerating(true);
-    // Reset the solved status for the new task
-    isTaskCorrectlySolved.current = false; 
-
-    if (!isInitial) {
-        setTask(null);
-    }
     try {
       const lessonContent = lesson.content
         .map((c) =>
@@ -64,10 +57,10 @@ export function LessonView({
       const generatedTask = await generateTask({
         lessonTitle: lesson.title,
         lessonContent: lessonContent,
-        difficulty: difficulty,
+        difficulty: newDifficulty,
       });
       setTask(generatedTask);
-      setKey(`${lesson.id}-${difficulty}-${Date.now()}`); // Force re-mount of TaskChecker with new difficulty
+      setKey(`${lesson.id}-${newDifficulty}-${Date.now()}`);
     } catch (error) {
       console.error("Failed to generate task:", error);
       toast({
@@ -78,24 +71,19 @@ export function LessonView({
     } finally {
       setIsGenerating(false);
     }
-  }, [lesson, toast, difficulty]);
-  
-  // This useEffect will run when the lesson ID changes, to generate the first task.
-  React.useEffect(() => {
-    generateNewTask(true);
-  }, [lesson.id]);
-  
-  // This useEffect will run when the user changes the difficulty.
-  // We use a separate effect to avoid re-triggering on initial render.
-  const isInitialMount = React.useRef(true);
-  React.useEffect(() => {
-    if (isInitialMount.current) {
-        isInitialMount.current = false;
-        return;
-    }
-    generateNewTask(false);
-  }, [difficulty]);
+  }, [lesson, toast]);
 
+  React.useEffect(() => {
+    setDifficulty('easy');
+    setTask(null);
+    isTaskCorrectlySolved.current = false;
+    generateNewTask('easy');
+  }, [lesson.id]);
+
+  const handleDifficultyChange = (newDifficulty: Difficulty) => {
+    setDifficulty(newDifficulty);
+    generateNewTask(newDifficulty);
+  }
 
   return (
     <div className="prose prose-lg max-w-none dark:prose-invert">
@@ -123,7 +111,7 @@ export function LessonView({
         <div className="flex items-center gap-4 mb-6">
             <div className="grid w-full max-w-[200px] items-center gap-1.5">
                 <Label htmlFor="difficulty">Nehézség</Label>
-                 <Select value={difficulty} onValueChange={(value) => setDifficulty(value as Difficulty)} disabled={isGenerating}>
+                 <Select value={difficulty} onValueChange={(value) => handleDifficultyChange(value as Difficulty)} disabled={isGenerating}>
                     <SelectTrigger id="difficulty">
                         <SelectValue placeholder="Nehézség" />
                     </SelectTrigger>

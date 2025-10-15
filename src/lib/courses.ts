@@ -47,7 +47,7 @@ export const pythonCourse: Course = [
           },
           {
             type: "paragraph",
-            text: "Több programozási paradigmát is támogat, beleértve a strukturált (különösen a procedurális), objektum-orientált és funkcionális programozást. Nézzük meg a klasszikus 'Helló, Világ!' példát. Ez a program kiírja a megadott szöveget a konzolra. A 'print' egy beépített függvény, ami ezt a feladatot végzi el.",
+            text: "Több programozási paradigmát is támogat, beleértve a strukturált (különösen a procedurális), objektum-orientált és funkcionális programozást. Nézzük meg a klasszikus 'Helló, Világ!' példát. Ez a program kiírja a megadott szöveget a konzolra. A `print()` egy beépített függvény, ami ezt a feladatot végzi el.",
           },
           {
             type: "code",
@@ -65,7 +65,7 @@ export const pythonCourse: Course = [
           },
           {
             type: "paragraph",
-            text: "A gyakori adattípusok a következők: egész számok (int), lebegőpontos számok (float), szövegek (str) és logikai értékek (bool - True vagy False).",
+            text: "A gyakori adattípusok a következők: egész számok (`int`), lebegőpontos számok (`float`), szövegek (`str`) és logikai értékek (`bool` - True vagy False). Az érték típusát a `type()` függvénnyel ellenőrizheted.",
           },
           {
             type: "code",
@@ -81,9 +81,10 @@ udvozles = "Szia, PyTanoda"
 # Logikai típusú változó (boolean)
 tanulok_e = True
 
-# A változók értékét ki is írathatjuk
+# A változók értékét ki is írathatjuk a print() függvénnyel
 print(x)
-print(udvozles)`,
+print(udvozles)
+print(type(y)) # <class 'float'>`,
           },
         ]
       },
@@ -93,7 +94,7 @@ print(udvozles)`,
         content: [
           {
             type: "paragraph",
-            text: "A Python támogatja a szokásos aritmetikai műveleteket, mint az összeadás (+), kivonás (-), szorzás (*) és osztás (/).",
+            text: "A Python támogatja a szokásos aritmetikai műveleteket, mint az összeadás (`+`), kivonás (`-`), szorzás (`*`) és osztás (`/`).",
           },
           {
             type: "code",
@@ -105,10 +106,24 @@ kulonbseg = a - b   # 7
 szorzat = a * b     # 30
 hanyados = a / b    # 3.333...
 
-# Van néhány speciális operátor is:
-maradek = a % b     # 1 (osztási maradék)
+print(osszeg)
+print(hanyados)`
+          },
+          {
+              type: "paragraph",
+              text: "Vannak speciális operátorok is, mint a maradékos osztás (`%`), az egész osztás (`//`) vagy a hatványozás (`**`)."
+          },
+          {
+            type: "code",
+            code: `a = 10
+b = 3
+
+maradek = a % b     # 1 (10 osztva 3-mal az 9, a maradék 1)
 egesz_osztas = a // b # 3 (az osztás egész része)
-hatvany = a ** b    # 1000 (10 a 3. hatványon)`
+hatvany = a ** b    # 1000 (10 a 3. hatványon)
+
+print(maradek)
+print(hatvany)`
           },
           {
               type: "paragraph",
@@ -131,7 +146,7 @@ print(teljes_nev) # Kiírja: Doe John`
         content: [
           {
             type: "paragraph",
-            text: "Gyakran szeretnénk adatokat bekérni a felhasználótól. Erre az `input()` függvényt használhatjuk. Ez a függvény mindig szöveg (string) típussal tér vissza."
+            text: "Gyakran szeretnénk adatokat bekérni a felhasználótól. Erre az `input()` függvényt használhatjuk. Ez a függvény mindig szöveg (`str`) típussal tér vissza."
           },
           {
             type: "code",
@@ -140,14 +155,18 @@ print("Szia, " + nev + "!")`
           },
           {
             type: "paragraph",
-            text: "Ha számokkal szeretnénk dolgozni, az `input()` által visszaadott értéket át kell alakítanunk (cast) `int()` vagy `float()` függvénnyel."
+            text: "Ha számokkal szeretnénk dolgozni, az `input()` által visszaadott értéket át kell alakítanunk (cast) az `int()` vagy `float()` függvénnyel."
           },
           {
             type: "code",
-            code: `kor_str = input("Hány éves vagy? ")
+            code: `# Figyelmeztetés: Ez a kód hibát dob, ha a felhasználó nem számot ír be!
+kor_str = input("Hány éves vagy? ")
 kor_szam = int(kor_str) # Átalakítás egész számmá
+
 szuletesi_ev = 2024 - kor_szam
-print("Te körülbelül " + str(szuletesi_ev) + "-ban születtél.") # Kiíratáshoz vissza kell alakítani stringgé`
+
+# Kiíratáshoz vissza kell alakítani stringgé a str() függvénnyel
+print("Te körülbelül " + str(szuletesi_ev) + "-ban születtél.")`
           }
         ]
       }
@@ -187,7 +206,7 @@ print("Te körülbelül " + str(szuletesi_ev) + "-ban születtél.") # Kiíratá
           { id: "opt4", text: "<!-- Ez egy megjegyzés -->" },
         ],
         correctOptionId: "opt3",
-        explanation: "A Pythonban a '#' karakterrel kezdődő sorok számítanak megjegyzésnek, és a futtató figyelmen kívül hagyja őket."
+        explanation: "A Pythonban a `#` karakterrel kezdődő sorok számítanak megjegyzésnek, és a futtató figyelmen kívül hagyja őket."
       },
        {
         id: "q-1-4",
@@ -231,6 +250,20 @@ elif homerseklet > 20:
 else:
     print("Lehet, hogy hideg van.")`,
           },
+          {
+            type: "paragraph",
+            text: "A feltételekben összehasonlító operátorokat használunk, mint a `>` (nagyobb), `<` (kisebb), `==` (egyenlő), `!=` (nem egyenlő), `>=` (nagyobb vagy egyenlő), `<=` (kisebb vagy egyenlő)."
+          },
+           {
+            type: "code",
+            code: `jelszo = "titok123"
+jelszo_bekert = input("Add meg a jelszót: ")
+
+if jelszo_bekert == jelszo:
+    print("Sikeres belépés!")
+else:
+    print("Hibás jelszó!")`
+           }
         ]
       },
       {
@@ -253,11 +286,13 @@ eso = False
 if napsutes and not eso:
     print("Szuper idő van a szabadban!")
 
-hetvege = True
+hetvege = False
 penz = 5000
 
 if hetvege or penz > 10000:
-    print("Mehetünk kirándulni!")`
+    print("Mehetünk kirándulni!")
+else:
+    print("Sajnos most nem alkalmas.")`
           }
         ]
       },
@@ -277,6 +312,19 @@ while szamlalo > 0:
     print(szamlalo)
     szamlalo = szamlalo - 1 # Vagy röviden: szamlalo -= 1
 print("Indulás!")`
+          },
+          {
+            type: "paragraph",
+            text: "A `break` utasítással azonnal ki tudunk lépni egy ciklusból, a `continue` utasítással pedig a ciklus aktuális iterációjának hátralévő részét ugorhatjuk át, és a következő iterációval folytathatjuk."
+          },
+          {
+            type: "code",
+            code: `szam = 0
+while szam < 10:
+    szam += 1
+    if szam % 2 == 0: # Ha a szám páros...
+        continue     # ...akkor átugorjuk a print() utasítást
+    print(szam)      # Csak a páratlan számokat írja ki`
           }
         ]
       },
@@ -286,7 +334,7 @@ print("Indulás!")`
         content: [
           {
             type: "paragraph",
-            text: "A `for` ciklust leggyakrabban arra használjuk, hogy egy adatsorozat (például egy lista vagy egy számsor) minden elemén végigmenjünk. Ehhez tökéletes a `range()` függvény."
+            text: "A `for` ciklust leggyakrabban arra használjuk, hogy egy adatsorozat (például egy számsor) minden elemén végigmenjünk. Ehhez tökéletes a `range()` függvény."
           },
           {
             type: "paragraph",
@@ -298,9 +346,13 @@ print("Indulás!")`
 for i in range(5):
     print(f"Ez a(z) {i+1}. kör a ciklusban.")
 
+print("---")
+
 # Ciklus 2-től 7-ig
 for i in range(2, 8):
     print(i)
+    
+print("---")
     
 # Ciklus 10-től 0-ig, 2-esével csökkenve
 for i in range(10, -1, -2):
@@ -381,33 +433,33 @@ print(etel) # ['pizza', 'tészta', 'hotdog']`
         content: [
             {
                 type: "paragraph",
-                text: "A listáknak számos beépített metódusa van, amelyekkel módosíthatjuk őket."
+                text: "A listáknak számos beépített metódusa van, amelyekkel módosíthatjuk őket. Néhány a legfontosabbak közül:"
             },
             {
                 type: "code",
                 code: `gyumolcsok = ["alma", "banán", "cseresznye"]
 
-# Elem hozzáadása a végéhez
+# Elem hozzáadása a végéhez az .append() metódussal
 gyumolcsok.append("narancs")
 print(gyumolcsok)
 
-# Elem eltávolítása érték alapján
+# Elem eltávolítása érték alapján a .remove() metódussal
 gyumolcsok.remove("alma")
 print(gyumolcsok)
 
-# Elem beszúrása adott indexre
+# Elem beszúrása adott indexre az .insert() metódussal
 gyumolcsok.insert(0, "eper")
 print(gyumolcsok)
 
-# Elem eltávolítása index alapján
+# Elem eltávolítása index alapján a .pop() metódussal
 gyumolcsok.pop(1) # eltávolítja a 'banán'-t
 print(gyumolcsok)
 
-# Lista megfordítása
+# Lista megfordítása a .reverse() metódussal
 gyumolcsok.reverse()
 print(gyumolcsok)
 
-# Lista rendezése
+# Lista rendezése a .sort() metódussal
 gyumolcsok.sort()
 print(gyumolcsok)`
             }
@@ -430,6 +482,18 @@ for szam in szamok:
     osszeg += szam
 
 print(f"A számok összege: {osszeg}") # A számok összege: 150`
+            },
+            {
+              type: "paragraph",
+              text: "A `len()` függvénnyel lekérdezhetjük egy lista hosszát, azaz az elemek számát."
+            },
+            {
+              type: "code",
+              code: `nevek = ["Anna", "Béla", "Cecília"]
+print(len(nevek)) # 3
+
+if len(nevek) > 0:
+    print("A lista nem üres.")`
             }
         ]
       },
@@ -506,7 +570,7 @@ print(f"x: {x}, y: {y}")`
             content: [
                 {
                     type: "paragraph",
-                    text: "A szótár egy rendezetlen, módosítható és indexelt gyűjtemény. Kulcs:érték párokból áll. Kapcsos zárójelekkel `{}` hozzuk létre őket. Minden kulcsnak egyedinek kell lennie."
+                    text: "A szótár egy rendezetlen (a Python 3.7-től rendezett), módosítható és indexelt gyűjtemény. Kulcs:érték párokból áll. Kapcsos zárójelekkel `{}` hozzuk létre őket. Minden kulcsnak egyedinek kell lennie."
                 },
                 {
                     type: "code",
@@ -519,7 +583,8 @@ print(auto)
     
 # Érték elérése kulcs alapján
 print(auto["modell"]) # 'Mustang'
-    
+print(auto.get("modell")) # Biztonságosabb, 'None'-t ad vissza, ha nincs kulcs
+
 # Érték módosítása
 auto["evjarat"] = 2024
 print(auto)
@@ -528,20 +593,44 @@ print(auto)
 auto["szin"] = "piros"
 print(auto)
 
-# Kulcsok, értékek vagy párok bejárása
-for kulcs in auto:
-    print(kulcs) # Kiírja a kulcsokat
-
-for ertek in auto.values():
-    print(ertek) # Kiírja az értékeket
-
-for kulcs, ertek in auto.items():
-    print(f"{kulcs}: {ertek}") # Kiírja a kulcs-érték párokat`
+# Elem törlése
+auto.pop("szin")
+print(auto)`
                 }
             ]
         },
         {
             id: "lesson-4-3",
+            title: "Szótárak Bejárása",
+            content: [
+                {
+                    type: "paragraph",
+                    text: "A szótárakat is bejárhatjuk `for` ciklussal, többféle módon."
+                },
+                {
+                    type: "code",
+                    code: `auto = {"marka": "Ford", "modell": "Mustang", "evjarat": 1964}
+
+# Csak a kulcsok bejárása
+for kulcs in auto:
+    print(kulcs)
+
+print("---")
+
+# Csak az értékek bejárása a .values() metódussal
+for ertek in auto.values():
+    print(ertek)
+
+print("---")
+
+# Kulcsok és értékek bejárása egyszerre a .items() metódussal
+for kulcs, ertek in auto.items():
+    print(f"{kulcs}: {ertek}")`
+                }
+            ]
+        },
+        {
+            id: "lesson-4-4",
             title: "Halmazok (Sets)",
             content: [
                 {
@@ -553,15 +642,15 @@ for kulcs, ertek in auto.items():
                     code: `egyedi_szamok = {1, 2, 3, 2, 1, 4}
 print(egyedi_szamok) # {1, 2, 3, 4}
     
-# Elem hozzáadása
+# Elem hozzáadása az .add() metódussal
 egyedi_szamok.add(5)
 print(egyedi_szamok) # {1, 2, 3, 4, 5}
 
-# Elem eltávolítása (hibát dob, ha nincs benne)
+# Elem eltávolítása a .remove() metódussal (hibát dob, ha nincs benne)
 egyedi_szamok.remove(2) 
 print(egyedi_szamok)
 
-# Elem eltávolítása (nem dob hibát, ha nincs benne)
+# Elem eltávolítása a .discard() metódussal (nem dob hibát, ha nincs benne)
 egyedi_szamok.discard(10)
 print(egyedi_szamok)`
                 }
@@ -657,10 +746,11 @@ udvozol_nevvel("Béla")`
             type: "code",
             code: `# Függvény, ami visszatér egy értékkel
 def osszead(a, b):
-    return a + b
+    eredmeny = a + b
+    return eredmeny
 
-eredmeny = osszead(5, 3)
-print(eredmeny) # 8
+szam = osszead(5, 3)
+print(szam) # 8
 
 # A visszatérési értéket közvetlenül is felhasználhatjuk
 if osszead(10, 2) > 10:
@@ -678,18 +768,24 @@ if osszead(10, 2) > 10:
             },
             {
                 type: "code",
-                code: `# Alapértelmezett argumentum
-def udvozol(nev="Világ"):
-    print(f"Szia, {nev}!")
+                code: `# Pozíciós argumentumok (a sorrend számít)
+def elvon(a, b):
+    return a - b
 
-udvozol("Péter") # Szia, Péter!
-udvozol()      # Szia, Világ!
+print(elvon(10, 3)) # 7
 
 # Kulcsszavas argumentumok (a sorrend nem számít)
 def teljes_nev(keresztnev, vezeteknev):
     print(f"{vezeteknev} {keresztnev}")
 
-teljes_nev(vezeteknev="Kovács", keresztnev="Anna")`
+teljes_nev(vezeteknev="Kovács", keresztnev="Anna")
+
+# Alapértelmezett argumentum
+def udvozol(nev, udvozles="Szia"):
+    print(f"{udvozles}, {nev}!")
+
+udvozol("Péter") # Szia, Péter!
+udvozol("Katalin", "Jó napot") # Jó napot, Katalin!`
             }
         ]
       }
@@ -779,11 +875,11 @@ print(random.randint(1, 10)) # Véletlen egész szám 1 és 10 között`
 import random
 print(random.randint(1, 5))
 
-# 2. Modul importálása más néven (alias)
+# 2. Modul importálása más néven (alias) az "as" kulcsszóval
 import random as r
 print(r.randint(1, 5))
 
-# 3. Csak egy konkrét függvény importálása a modulból
+# 3. Csak egy konkrét függvény importálása a "from" kulcsszóval
 from random import randint
 print(randint(1, 5)) # Nem kell a 'random.' előtag
 
@@ -812,7 +908,7 @@ PI = 3.14`
                 },
                 {
                     type: "paragraph",
-                    text: "Akkor egy másik fájlban, ami ugyanabban a mappában van, importálhatod és használhatod a `koszon` függvényt és a `PI` változót."
+                    text: "Akkor egy másik fájlban, ami ugyanabban a mappában van, importálhatod és használhatod a `koszon()` függvényt és a `PI` változót."
                 },
                 {
                     type: "code",
@@ -904,8 +1000,8 @@ except ValueError:
               {
                 type: "code",
                 code: `try:
-    szam1 = int(input("Adj meg egy számot: "))
-    szam2 = int(input("Adj meg egy másik számot: "))
+    szam1 = int(input("Adj meg egy számot (osztandó): "))
+    szam2 = int(input("Adj meg egy másik számot (osztó): "))
     eredmeny = szam1 / szam2
     print(f"Az eredmény: {eredmeny}")
 except ValueError:
@@ -934,15 +1030,15 @@ except ZeroDivisionError:
                 {
                     type: "code",
                     code: `try:
-    f = open("teszt.txt", "w")
-    f.write("Szia!")
-except IOError:
-    print("Hiba: Nem sikerült a fájlba írni.")
+    szam = int(input("Adj meg egy számot: "))
+except ValueError:
+    print("Ez nem volt szám.")
 else:
-    print("A fájlba írás sikeres volt.")
+    # Ez a blokk csak akkor fut le, ha a try blokk sikeres volt
+    print(f"A megadott szám kétszerese: {szam * 2}")
 finally:
-    # f.close() # Itt hibát dobna, ha az open nem sikerült. A 'with' ezt jobban kezeli.
-    print("A 'finally' blokk mindig lefut.")`
+    # Ez a blokk mindig lefut
+    print("A program ezen része lefutott.")`
                 }
             ]
         }
@@ -1094,7 +1190,7 @@ with open('naplo.txt', 'a', encoding='utf-8') as f:
             },
             {
                 type: "code",
-                code: `# Egy egyszerű 'Kutya' osztály definiálása
+                code: `# Egy egyszerű 'Kutya' osztály definiálása a "class" kulcsszóval
 class Kutya:
     # Az inicializáló metódus (konstruktor), ami lefut, amikor létrehozunk egy objektumot
     def __init__(self, nev, kor):
@@ -1125,7 +1221,7 @@ kutyus2.ugat()`
         content: [
           {
             type: "paragraph",
-            text: "Az `__init__` egy speciális metódus, az úgynevezett konstruktor. Mindig lefut, amikor létrehozol egy új objektumot az osztályból. Az a feladata, hogy beállítsa az objektum kezdeti állapotát (a tulajdonságait)."
+            text: "Az `__init__()` egy speciális metódus, az úgynevezett konstruktor. Mindig lefut, amikor létrehozol egy új objektumot az osztályból. Az a feladata, hogy beállítsa az objektum kezdeti állapotát (a tulajdonságait)."
           },
           {
             type: "paragraph",
@@ -1135,6 +1231,7 @@ kutyus2.ugat()`
             type: "code",
             code: `class Auto:
     def __init__(self, marka, sebesseg=0):
+        # A 'self' segítségével az objektumhoz rendeljük a paramétereket
         self.marka = marka
         self.sebesseg = sebesseg
     
@@ -1201,7 +1298,8 @@ trabant.gyorsit(10)`
     def eszik(self):
         print(f"{self.nev} eszik.")
 
-class Kutya(Allat): # Leszármazott osztály (a Kutya örököl az Allat osztálytól)
+# A zárójelben adjuk meg, melyik osztálytól örököljön a Kutya
+class Kutya(Allat): # Leszármazott osztály
     def ugat(self):
         print("Vau!")
 
@@ -1327,7 +1425,7 @@ print(duplaz_lambda(5)) # 10`
                 },
                 {
                     type: "paragraph",
-                    text: "Gyakran használják olyan helyeken, ahol egy egyszerű, egyszer használatos függvényre van szükség, például a `map`, `filter` vagy `sorted` függvények argumentumaként."
+                    text: "Gyakran használják olyan helyeken, ahol egy egyszerű, egyszer használatos függvényre van szükség, például a `map()`, `filter()` vagy `sorted()` függvények argumentumaként."
                 }
             ]
         },
@@ -1389,7 +1487,7 @@ print(parosak) # [2, 4]`
         },
         {
             id: "q-11-3",
-            text: "Mire használható a `map` függvény?",
+            text: "Mire használható a `map()` függvény?",
             options: [
                 { id: "opt1", text: "Egy lista elemeinek szűrésére egy feltétel alapján." },
                 { id: "opt2", text: "Egy művelet végrehajtására egy lista minden egyes elemén." },
@@ -1397,7 +1495,7 @@ print(parosak) # [2, 4]`
                 { id: "opt4", text: "Egy térkép megjelenítésére." },
             ],
             correctOptionId: "opt2",
-            explanation: "A `map` függvény egy függvényt és egy iterálható adatsort (pl. listát) vár, és végrehajtja a függvényt az adatsor minden elemén."
+            explanation: "A `map()` függvény egy függvényt és egy iterálható adatsort (pl. listát) vár, és végrehajtja a függvényt az adatsor minden elemén."
         }
     ]
   },
