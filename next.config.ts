@@ -8,8 +8,7 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  experimental: {
-    // A Cloud Workstations domainjéről érkező kérések engedélyezése.
+  devIndicators: {
     allowedDevOrigins: ["*.cloudworkstations.dev"],
   },
   images: {
@@ -27,7 +26,7 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'https' ,
         hostname: 'picsum.photos',
         port: '',
         pathname: '/**',

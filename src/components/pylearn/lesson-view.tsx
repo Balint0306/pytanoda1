@@ -15,7 +15,7 @@ import { useCallback } from "react";
 import Editor from "react-simple-code-editor";
 import { highlight, languages } from 'react-simple-code-editor/lib/core';
 import 'react-simple-code-editor/lib/themes/prism-tomorrow.css';
-import 'prismjs/components/prism-python';
+import 'prismjs/components/prism-python.min.js';
 
 
 interface LessonViewProps {
