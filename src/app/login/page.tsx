@@ -11,6 +11,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useFirestore } from '@/firebase';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { EmailPasswordForm } from '@/components/pylearn/email-password-form';
+import { Separator } from '@/components/ui/separator';
 
 export default function LoginPage() {
   const { user, initialising } = useUser();
@@ -19,25 +21,21 @@ export default function LoginPage() {
   const [isProcessingLogin, setIsProcessingLogin] = useState(true);
 
   useEffect(() => {
-    // If Firebase is still initializing, do nothing yet.
     if (initialising) {
       return;
     }
     
-    // If user is already logged in, redirect to dashboard.
     if (user) {
         router.replace('/dashboard');
         return;
     }
 
-    // If not logged in, try to process a redirect result.
     const processRedirect = async () => {
       try {
         const auth = getAuth();
         const result = await getRedirectResult(auth);
         
         if (result && result.user) {
-          // This block runs if the user has just been redirected from Google sign-in.
           const loggedInUser = result.user;
           const userRef = doc(firestore, "users", loggedInUser.uid);
           await setDoc(userRef, {
@@ -46,11 +44,8 @@ export default function LoginPage() {
               photoURL: loggedInUser.photoURL,
               lastLogin: serverTimestamp()
           }, { merge: true });
-          
-          // The onAuthStateChanged listener in useUser will catch this
-          // and redirect to the dashboard automatically. No need to push here.
+          router.replace('/dashboard');
         } else {
-          // No user and no redirect result, so show the login page.
           setIsProcessingLogin(false);
         }
       } catch (error) {
@@ -93,18 +88,27 @@ export default function LoginPage() {
 
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-headline">Bejelentkezés</CardTitle>
+          <CardTitle className="text-2xl font-headline">Fiók</CardTitle>
           <CardDescription>
-            Jelentkezz be a haladásod mentéséhez!
+            Jelentkezz be vagy regisztrálj a haladásod mentéséhez!
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex flex-col gap-4">
-            <Button onClick={handleGoogleSignIn} className="w-full" size="lg">
+        <CardContent className="space-y-4">
+            <EmailPasswordForm />
+            <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-card px-2 text-muted-foreground">
+                    Vagy
+                    </span>
+                </div>
+            </div>
+            <Button onClick={handleGoogleSignIn} className="w-full" size="lg" variant="outline">
                 <Chrome className="mr-2 h-5 w-5" />
-                Bejelentkezés Google fiókkal
+                Folytatás Google fiókkal
             </Button>
-          </div>
         </CardContent>
       </Card>
        <p className="mt-4 text-center text-sm text-muted-foreground">
