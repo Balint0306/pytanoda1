@@ -5,14 +5,52 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Chrome } from 'lucide-react';
 import Link from 'next/link';
-import { getAuth, GoogleAuthProvider, signInWithRedirect } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, User } from 'firebase/auth';
 import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useFirestore } from '@/firebase';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 
 export default function LoginPage() {
   const { user, initialising } = useUser();
   const router = useRouter();
+  const firestore = useFirestore();
+  const [isProcessingLogin, setIsProcessingLogin] = useState(true);
+
+  useEffect(() => {
+    const processRedirectResult = async () => {
+      try {
+        const auth = getAuth();
+        const result = await getRedirectResult(auth);
+
+        if (result && result.user) {
+          // User successfully signed in.
+          const loggedInUser = result.user;
+          // Create or update user document in Firestore
+          const userRef = doc(firestore, "users", loggedInUser.uid);
+          await setDoc(userRef, {
+              name: loggedInUser.displayName,
+              email: loggedInUser.email,
+              photoURL: loggedInUser.photoURL,
+              lastLogin: serverTimestamp()
+          }, { merge: true });
+
+          router.replace('/dashboard');
+        } else {
+          // No redirect result, probably a direct navigation.
+           setIsProcessingLogin(false);
+        }
+      } catch (error) {
+        console.error("Error during sign-in redirect:", error);
+        setIsProcessingLogin(false);
+      }
+    };
+
+    if (!user && !initialising) {
+        processRedirectResult();
+    }
+  }, [firestore, router, user, initialising]);
 
   useEffect(() => {
     if (!initialising && user) {
@@ -27,10 +65,11 @@ export default function LoginPage() {
     signInWithRedirect(auth, provider);
   };
 
-  if (initialising || user) {
+  if (initialising || user || isProcessingLogin) {
     return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-secondary/40 p-4">
             <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+            <p className="mt-4 text-muted-foreground">Bejelentkezés feldolgozása...</p>
         </div>
     );
   }
