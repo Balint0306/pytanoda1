@@ -11,11 +11,26 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { CourseSidebar } from "@/components/pylearn/course-sidebar";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Bot, Plus, Sparkles, X } from "lucide-react";
 import { LessonView } from "@/components/pylearn/lesson-view";
 import { QuizView } from "@/components/pylearn/quiz-view";
 import { PyLearnLogo } from "@/components/icons/pylearn-logo";
 import { ChatAssistant } from "@/components/pylearn/chat-assistant";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { generateModule } from "@/ai/flows/generate-module-flow";
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 type ActiveItem = {
@@ -25,6 +40,8 @@ type ActiveItem = {
 };
 
 export default function Home() {
+  const { toast } = useToast();
+  const [course, setCourse] = React.useState<Module[]>(pythonCourse);
   const [activeItem, setActiveItem] = React.useState<ActiveItem | null>(null);
   const [completedLessons, setCompletedLessons] = React.useState<Set<string>>(
     new Set()
@@ -54,24 +71,21 @@ export default function Home() {
   
   const handleNextLesson = () => {
     if (!activeItem || activeItem.type !== 'lesson') return;
-  
-    // Strict check: ensure the current lesson is completed before moving on.
+
     if (!completedLessons.has(activeItem.itemId)) {
       return;
     }
   
-    const currentModuleIndex = pythonCourse.findIndex(m => m.id === activeItem.moduleId);
+    const currentModuleIndex = course.findIndex(m => m.id === activeItem.moduleId);
     if (currentModuleIndex === -1) return;
   
-    const currentModule = pythonCourse[currentModuleIndex];
+    const currentModule = course[currentModuleIndex];
     const currentLessonIndex = currentModule.lessons.findIndex(l => l.id === activeItem.itemId);
   
-    // If it's not the last lesson in the module, go to the next lesson
     if (currentLessonIndex < currentModule.lessons.length - 1) {
       const nextLesson = currentModule.lessons[currentLessonIndex + 1];
       setActiveItem({ type: 'lesson', moduleId: currentModule.id, itemId: nextLesson.id });
     } else {
-      // If it is the last lesson, go to the quiz
       setActiveItem({ type: 'quiz', moduleId: currentModule.id, itemId: currentModule.id });
     }
   };
@@ -79,14 +93,18 @@ export default function Home() {
   const handleQuizComplete = (quizId: string, score: number) => {
     setQuizScores((prev) => ({ ...prev, [quizId]: score }));
 
-    // Only mark quiz as completed and move on if score is 80% or higher
     if (score >= 80) {
-        setCompletedQuizzes((prev) => new Set(prev).add(quizId));
-        const currentModuleIndex = pythonCourse.findIndex(m => m.id === quizId);
-        if (currentModuleIndex > -1 && currentModuleIndex < pythonCourse.length - 1) {
-            const nextModule = pythonCourse[currentModuleIndex + 1];
-            // Automatically move to the next module's first lesson
-            setActiveItem({ type: 'lesson', moduleId: nextModule.id, itemId: nextModule.lessons[0].id });
+        setCompletedQuizzes((prev) => {
+            const newSet = new Set(prev);
+            newSet.add(quizId);
+            return newSet;
+        });
+        const currentModuleIndex = course.findIndex(m => m.id === quizId);
+        if (currentModuleIndex > -1 && currentModuleIndex < course.length - 1) {
+            const nextModule = course[currentModuleIndex + 1];
+            if (nextModule && nextModule.lessons.length > 0) {
+              setActiveItem({ type: 'lesson', moduleId: nextModule.id, itemId: nextModule.lessons[0].id });
+            }
         }
     }
   };
@@ -97,7 +115,7 @@ export default function Home() {
     quiz: Module["quiz"] | undefined;
   } => {
     if (!activeItem) return { module: undefined, lesson: undefined, quiz: undefined };
-    const module = pythonCourse.find((m) => m.id === activeItem.moduleId);
+    const module = course.find((m) => m.id === activeItem.moduleId);
     if (!module) return { module: undefined, lesson: undefined, quiz: undefined };
 
     if (activeItem.type === "lesson") {
@@ -121,7 +139,7 @@ export default function Home() {
             Üdvözlünk a PyTanodában!
           </h1>
           <p className="text-muted-foreground max-w-md text-lg">
-            Kezdd meg interaktív utazásodat a Python programozás világában! Válassz egy leckét a bal oldali menüből a kezdéshez.
+            Kezdd meg interaktív utazásodat a Python programozás világában! Válassz egy leckét a bal oldali menüből, vagy generálj egy teljesen új tananyagot az AI segítségével!
           </p>
         </div>
       );
@@ -180,7 +198,7 @@ export default function Home() {
         </SidebarHeader>
         <SidebarContent>
           <CourseSidebar
-            course={pythonCourse}
+            course={course}
             activeItem={activeItem}
             completedLessons={completedLessons}
             completedQuizzes={completedQuizzes}
@@ -192,7 +210,9 @@ export default function Home() {
         <header className="flex items-center justify-between p-2 lg:p-4 border-b h-[65px]">
           <SidebarTrigger />
           <div className="flex items-center gap-4">
-            {/* A jövőbeli fejlécelemek ide kerülhetnek */}
+            <ModuleGeneratorDialog 
+              onModuleGenerated={(newModule) => setCourse(prev => [...prev, newModule])}
+            />
           </div>
         </header>
         <main className="flex-grow" style={{ height: "calc(100vh - 65px)" }}>
@@ -201,5 +221,90 @@ export default function Home() {
       </SidebarInset>
       <ChatAssistant lesson={lesson} />
     </SidebarProvider>
+  );
+}
+
+
+function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (module: Module) => void }) {
+  const { toast } = useToast();
+  const [isOpen, setIsOpen] = React.useState(false);
+  const [topic, setTopic] = React.useState("");
+  const [isGenerating, setIsGenerating] = React.useState(false);
+
+  const handleGenerate = async () => {
+    if (!topic.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Hiba!",
+        description: "Kérlek, add meg a modul témáját.",
+      });
+      return;
+    }
+    setIsGenerating(true);
+    try {
+      const newModule = await generateModule({ topic });
+      onModuleGenerated(newModule);
+      toast({
+        title: "Siker!",
+        description: `Az új "${newModule.title}" modul sikeresen létrejött.`,
+      });
+      setIsOpen(false);
+      setTopic("");
+    } catch (error) {
+      console.error("Module generation failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Hiba történt!",
+        description: "Nem sikerült a modult legenerálni. Kérlek, próbáld újra.",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline">
+          <Sparkles className="w-4 h-4 mr-2" />
+          Új Modul Generálása
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>Új tananyag modul generálása</DialogTitle>
+          <DialogDescription>
+            Add meg a témát, amiről szeretnél egy komplett tananyagot kapni leckékkel és kvízzel.
+          </DialogDescription>
+        </DialogHeader>
+        {isGenerating ? (
+          <div className="flex flex-col items-center justify-center py-10">
+              <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+              <p className="mt-4 text-muted-foreground">Modul generálása folyamatban...</p>
+              <p className="text-sm text-muted-foreground">(Ez akár egy percig is eltarthat)</p>
+          </div>
+        ) : (
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="topic" className="text-right">
+                Téma
+              </Label>
+              <Input
+                id="topic"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                className="col-span-3"
+                placeholder="Pl. Adatbázisok használata Pythonnal"
+              />
+            </div>
+          </div>
+        )}
+        <DialogFooter>
+          <Button type="button" onClick={handleGenerate} disabled={isGenerating}>
+            Generálás
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

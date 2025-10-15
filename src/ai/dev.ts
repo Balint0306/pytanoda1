@@ -3,3 +3,4 @@
 import './flows/chat-flow';
 import './flows/task-check-flow';
 import './flows/generate-task-flow';
+import './flows/generate-module-flow';

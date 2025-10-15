@@ -47,7 +47,48 @@ export const GenerateTaskInputSchema = z.object({
 export type GenerateTaskInput = z.infer<typeof GenerateTaskInputSchema>;
 
 export const GenerateTaskOutputSchema = z.object({
-    description: z.string().describe("Az új, generált feladat leírása. Legyen világos és a leckéhez kapcsolódó. A nehézségnek megfelelő komplexitású legyen."),
+    description: z.string().describe("Az új, generált feladat leírása markdown formátumban. Legyen világos, történetalapú és a leckéhez kapcsolódó. A nehézségnek megfelelő komplexitású legyen."),
     initialCode: z.string().describe("A kezdő kód, ami mindig egy üres string ('') kell, hogy legyen."),
 });
 export type GenerateTaskOutput = z.infer<typeof GenerateTaskOutputSchema>;
+
+
+// Module Generator
+export const GenerateModuleInputSchema = z.object({
+  topic: z.string().describe("A téma, amiről a modult generálni kell."),
+});
+export type GenerateModuleInput = z.infer<typeof GenerateModuleInputSchema>;
+
+
+const QuestionOptionSchema = z.object({
+    id: z.enum(["opt1", "opt2", "opt3", "opt4"]),
+    text: z.string(),
+});
+
+const QuestionSchema = z.object({
+    id: z.string().describe("Egyedi azonosító a kérdésnek, pl. 'q-1-1'"),
+    text: z.string().describe("A kérdés szövege."),
+    options: z.array(QuestionOptionSchema).length(4).describe("Pontosan 4 válaszlehetőség."),
+    correctOptionId: z.enum(["opt1", "opt2", "opt3", "opt4"]).describe("A helyes válaszlehetőség 'id'-ja."),
+    explanation: z.string().describe("Rövid magyarázat a helyes válaszhoz."),
+});
+
+const LessonContentSchema = z.union([
+    z.object({ type: z.literal("paragraph"), text: z.string() }),
+    z.object({ type: z.literal("code"), code: z.string() }),
+]);
+
+const LessonSchema = z.object({
+    id: z.string().describe("Egyedi azonosító a leckének, pl. 'lesson-1-1'"),
+    title: z.string().describe("A lecke címe."),
+    content: z.array(LessonContentSchema).describe("A lecke tartalma, ami bekezdésekből és kódblokkokból áll."),
+});
+
+export const GenerateModuleOutputSchema = z.object({
+    id: z.string().describe("Egyedi azonosító a modulnak, pl. 'module-1'"),
+    title: z.string().describe("A modul címe."),
+    description: z.string().describe("Rövid leírás a modulról."),
+    lessons: z.array(LessonSchema).min(3).max(5).describe("Egy tömb, ami 3-5 leckét tartalmaz."),
+    quiz: z.array(QuestionSchema).min(3).max(5).describe("Egy tömb, ami 3-5 kvízkérdést tartalmaz."),
+});
+export type GenerateModuleOutput = z.infer<typeof GenerateModuleOutputSchema>;
