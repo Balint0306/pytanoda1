@@ -3,7 +3,7 @@
 
 import { CodeDoctor } from '@/components/pylearn/code-doctor';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PyLearnLogo } from '@/components/icons/pylearn-logo';
 import Link from 'next/link';
 import { useUser } from '@/firebase/auth/use-user';
@@ -200,4 +200,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
