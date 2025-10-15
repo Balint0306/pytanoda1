@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -9,6 +8,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Loader2, Sparkles, Terminal } from 'lucide-react';
 import { diagnoseCode } from '@/ai/flows/code-doctor-flow';
 import { Skeleton } from '../ui/skeleton';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 export function CodeDoctor() {
   const [code, setCode] = useState('');
@@ -86,8 +87,8 @@ export function CodeDoctor() {
         {analysis && !isLoading && (
           <div>
             <h3 className="font-bold text-lg mb-2 font-headline">AI Elemzés:</h3>
-            <div className="prose prose-sm dark:prose-invert max-w-none p-4 bg-secondary/50 rounded-md" style={{whiteSpace: 'pre-wrap'}}>
-              {analysis}
+            <div className="prose prose-sm dark:prose-invert max-w-none p-4 bg-secondary/50 rounded-md">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{analysis}</ReactMarkdown>
             </div>
           </div>
         )}
@@ -95,5 +96,3 @@ export function CodeDoctor() {
     </Card>
   );
 }
-
-    

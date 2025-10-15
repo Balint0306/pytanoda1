@@ -13,6 +13,8 @@ import { type Lesson } from "@/lib/courses";
 import { getLessonContext, askQuestion } from "@/ai/flows/chat-flow";
 import { type ChatHistory } from "@/lib/types";
 import { Skeleton } from "../ui/skeleton";
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 
 interface ChatAssistantProps {
@@ -110,8 +112,8 @@ export function ChatAssistant({ lesson }: ChatAssistantProps) {
                     </Avatar>
                 )}
                  <div className={cn("rounded-lg px-3 py-2 max-w-[80%]", message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-secondary')}>
-                    <article className="prose prose-sm dark:prose-invert" style={{whiteSpace: 'pre-wrap'}}>
-                      {message.content}
+                    <article className="prose prose-sm dark:prose-invert">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.content}</ReactMarkdown>
                     </article>
                 </div>
                  {message.role === 'user' && (

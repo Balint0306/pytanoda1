@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import Editor from "react-simple-code-editor";
 import { highlight, languages } from "prismjs/components/prism-core";
 import "prismjs/components/prism-python";
+import 'prismjs/themes/prism-tomorrow.css';
 
 
 interface TaskCheckerProps {
@@ -60,11 +61,12 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
 
         const start = editor.selectionStart;
         const end = editor.selectionEnd;
+        const value = editor.value;
 
         // Auto-close parentheses
         if (e.key === '(') {
             e.preventDefault();
-            const newValue = code.substring(0, start) + '()' + code.substring(end);
+            const newValue = value.substring(0, start) + '()' + value.substring(end);
             setCode(newValue);
             setTimeout(() => {
                 editor.selectionStart = editor.selectionEnd = start + 1;
@@ -74,7 +76,7 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
         // Auto-close double quotes
         if (e.key === '"') {
              e.preventDefault();
-            const newValue = code.substring(0, start) + '""' + code.substring(end);
+            const newValue = value.substring(0, start) + '""' + value.substring(end);
             setCode(newValue);
             setTimeout(() => {
                 editor.selectionStart = editor.selectionEnd = start + 1;
@@ -83,8 +85,6 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
         
         if (e.key === 'Tab') {
             e.preventDefault();
-            const value = code;
-
             const newValue = value.substring(0, start) + '    ' + value.substring(end);
             setCode(newValue);
 
