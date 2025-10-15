@@ -1,8 +1,8 @@
 
-"use client";
+'use client';
 
-import * as React from "react";
-import { pythonCourse, type Module, type Lesson } from "@/lib/courses";
+import * as React from 'react';
+import { pythonCourse, type Module, type Lesson } from '@/lib/courses';
 import {
   Sidebar,
   SidebarContent,
@@ -10,13 +10,13 @@ import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
-} from "@/components/ui/sidebar";
-import { CourseSidebar } from "@/components/pylearn/course-sidebar";
-import { BookOpen, Bot, Plus, Sparkles, X } from "lucide-react";
-import { LessonView } from "@/components/pylearn/lesson-view";
-import { QuizView } from "@/components/pylearn/quiz-view";
-import { PyLearnLogo } from "@/components/icons/pylearn-logo";
-import { ChatAssistant } from "@/components/pylearn/chat-assistant";
+} from '@/components/ui/sidebar';
+import { CourseSidebar } from '@/components/pylearn/course-sidebar';
+import { BookOpen, Sparkles } from 'lucide-react';
+import { LessonView } from '@/components/pylearn/lesson-view';
+import { QuizView } from '@/components/pylearn/quiz-view';
+import { PyLearnLogo } from '@/components/icons/pylearn-logo';
+import { ChatAssistant } from '@/components/pylearn/chat-assistant';
 import {
   Dialog,
   DialogContent,
@@ -25,19 +25,20 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { generateModule } from "@/ai/flows/generate-module-flow";
-import { useToast } from "@/hooks/use-toast";
-import { Skeleton } from "@/components/ui/skeleton";
-import Link from "next/link";
-import { useUser } from "@/firebase/auth/use-user";
-
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { generateModule } from '@/ai/flows/generate-module-flow';
+import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
+import { useUser } from '@/firebase/auth/use-user';
+import { useCollection, useFirestore, WithId } from '@/firebase';
+import { collection, doc, query, setDoc } from 'firebase/firestore';
+import { UserProgress } from './dashboard/page';
 
 type ActiveItem = {
-  type: "lesson" | "quiz";
+  type: 'lesson' | 'quiz';
   moduleId: string;
   itemId: string;
 };
@@ -46,76 +47,135 @@ export default function Home() {
   const { toast } = useToast();
   const [course, setCourse] = React.useState<Module[]>(pythonCourse);
   const [activeItem, setActiveItem] = React.useState<ActiveItem | null>(null);
-  const [completedLessons, setCompletedLessons] = React.useState<Set<string>>(
-    new Set()
-  );
-  const [completedQuizzes, setCompletedQuizzes] = React.useState<Set<string>>(
-    new Set()
-  );
-  const [quizScores, setQuizScores] = React.useState<Record<string, number>>(
-    {}
-  );
+  const [completedLessons, setCompletedLessons] = React.useState<Set<string>>(new Set());
+  const [completedQuizzes, setCompletedQuizzes] = React.useState<Set<string>>(new Set());
+  const [quizScores, setQuizScores] = React.useState<Record<string, number>>({});
   const contentRef = React.useRef<HTMLDivElement>(null);
   const { user } = useUser();
+  const firestore = useFirestore();
+
+  const progressQuery = user ? query(collection(firestore, 'users', user.uid, 'progress')) : null;
+  const { data: progressData } = useCollection<UserProgress>(progressQuery, { listen: true });
+
+  React.useEffect(() => {
+    if (progressData) {
+      const allCompletedLessons = new Set<string>();
+      const allCompletedQuizzes = new Set<string>();
+      const allQuizScores: Record<string, number> = {};
+      let lastActive: ActiveItem | null = null;
+      
+      progressData.forEach(p => {
+        (p.completedLessons || []).forEach(lessonId => allCompletedLessons.add(lessonId));
+        (p.completedQuizzes || []).forEach(quizId => allCompletedQuizzes.add(quizId));
+        if (p.quizScores) {
+            Object.assign(allQuizScores, p.quizScores);
+        }
+        if(p.lastViewed) {
+             lastActive = {
+                type: p.lastViewed.type,
+                moduleId: p.moduleId,
+                itemId: p.lastViewed.itemId,
+             }
+        }
+      });
+
+      setCompletedLessons(allCompletedLessons);
+      setCompletedQuizzes(allCompletedQuizzes);
+      setQuizScores(allQuizScores);
+      if(lastActive) {
+        setActiveItem(lastActive);
+      }
+    }
+  }, [progressData]);
 
   React.useEffect(() => {
     if (contentRef.current) {
       contentRef.current.scrollTop = 0;
     }
   }, [activeItem]);
+
+  const updateProgress = async (moduleId: string, updates: Partial<UserProgress>) => {
+    if (!user) return;
+    const progressRef = doc(firestore, 'users', user.uid, 'progress', moduleId);
+    const existingProgress = progressData?.find(p => p.id === moduleId) || {
+      id: moduleId,
+      moduleId: moduleId,
+      completedLessons: [],
+      completedQuizzes: [],
+      quizScores: {},
+    };
+
+    const newProgress = { ...existingProgress, ...updates };
+
+    await setDoc(progressRef, newProgress, { merge: true });
+  };
   
-  const handleSelectItem = (
-    type: "lesson" | "quiz",
-    moduleId: string,
-    itemId: string
-  ) => {
-    setActiveItem({ type, moduleId, itemId });
+  const handleSelectItem = (type: 'lesson' | 'quiz', moduleId: string, itemId: string) => {
+    const newActiveItem = { type, moduleId, itemId };
+    setActiveItem(newActiveItem);
+    if(user) {
+        updateProgress(moduleId, { lastViewed: { type, itemId }});
+    }
   };
 
   const handleCompleteLesson = (lessonId: string) => {
-    setCompletedLessons((prev) => {
-      const newSet = new Set(prev);
-      newSet.add(lessonId);
-      return newSet;
-    });
+    const newCompleted = new Set(completedLessons);
+    newCompleted.add(lessonId);
+    setCompletedLessons(newCompleted);
+
+    if (user && activeItem) {
+      updateProgress(activeItem.moduleId, {
+        completedLessons: Array.from(newCompleted).filter(id => course.find(m => m.id === activeItem.moduleId)?.lessons.some(l => l.id === id))
+      });
+    }
   };
-  
+
   const handleNextLesson = () => {
     if (!activeItem || activeItem.type !== 'lesson') return;
 
     if (!completedLessons.has(activeItem.itemId)) {
       return;
     }
-  
+
     const currentModuleIndex = course.findIndex(m => m.id === activeItem.moduleId);
     if (currentModuleIndex === -1) return;
-  
+
     const currentModule = course[currentModuleIndex];
     const currentLessonIndex = currentModule.lessons.findIndex(l => l.id === activeItem.itemId);
-  
+
     if (currentLessonIndex < currentModule.lessons.length - 1) {
       const nextLesson = currentModule.lessons[currentLessonIndex + 1];
-      setActiveItem({ type: 'lesson', moduleId: currentModule.id, itemId: nextLesson.id });
+      handleSelectItem('lesson', currentModule.id, nextLesson.id);
     } else {
-      setActiveItem({ type: 'quiz', moduleId: currentModule.id, itemId: currentModule.id });
+      handleSelectItem('quiz', currentModule.id, currentModule.id);
     }
   };
 
   const handleQuizComplete = (quizId: string, score: number) => {
-    setQuizScores((prev) => ({ ...prev, [quizId]: score }));
+    const newQuizScores = { ...quizScores, [quizId]: score };
+    setQuizScores(newQuizScores);
 
     if (score >= 80) {
-        setCompletedQuizzes((prev) => {
-            const newSet = new Set(prev);
-            newSet.add(quizId);
-            return newSet;
+      const newCompletedQuizzes = new Set(completedQuizzes);
+      newCompletedQuizzes.add(quizId);
+      setCompletedQuizzes(newCompletedQuizzes);
+      if (user) {
+        updateProgress(quizId, { 
+            quizScores: newQuizScores,
+            completedQuizzes: Array.from(newCompletedQuizzes)
         });
-        const currentModuleIndex = course.findIndex(m => m.id === quizId);
-        if (currentModuleIndex > -1 && currentModuleIndex < course.length - 1) {
-            const nextModule = course[currentModuleIndex + 1];
-            if (nextModule && nextModule.lessons.length > 0) {
-              setActiveItem({ type: 'lesson', moduleId: nextModule.id, itemId: nextModule.lessons[0].id });
-            }
+      }
+
+      const currentModuleIndex = course.findIndex(m => m.id === quizId);
+      if (currentModuleIndex > -1 && currentModuleIndex < course.length - 1) {
+        const nextModule = course[currentModuleIndex + 1];
+        if (nextModule && nextModule.lessons.length > 0) {
+          handleSelectItem('lesson', nextModule.id, nextModule.lessons[0].id);
+        }
+      }
+    } else {
+        if(user) {
+            updateProgress(quizId, { quizScores: newQuizScores });
         }
     }
   };
@@ -123,17 +183,17 @@ export default function Home() {
   const getActiveContent = (): {
     module: Module | undefined;
     lesson: Lesson | undefined;
-    quiz: Module["quiz"] | undefined;
+    quiz: Module['quiz'] | undefined;
   } => {
     if (!activeItem) return { module: undefined, lesson: undefined, quiz: undefined };
     const module = course.find((m) => m.id === activeItem.moduleId);
     if (!module) return { module: undefined, lesson: undefined, quiz: undefined };
 
-    if (activeItem.type === "lesson") {
+    if (activeItem.type === 'lesson') {
       const lesson = module.lessons.find((l) => l.id === activeItem.itemId);
       return { module, lesson, quiz: undefined };
     }
-    if (activeItem.type === "quiz") {
+    if (activeItem.type === 'quiz') {
       return { module, lesson: undefined, quiz: module.quiz };
     }
     return { module: undefined, lesson: undefined, quiz: undefined };
@@ -155,44 +215,43 @@ export default function Home() {
         </div>
       );
     }
-    
+
     const isLastLessonInModule = lesson ? module.lessons[module.lessons.length - 1].id === lesson.id : false;
-    const isLessonCompleted =
-      lesson?.id ? completedLessons.has(lesson.id) : false;
+    const isLessonCompleted = lesson?.id ? completedLessons.has(lesson.id) : false;
 
     return (
-        <div className="flex flex-col h-full">
-            <div className="flex-shrink-0 px-6 pt-4 border-b pb-4">
-                <div className="flex items-center gap-2">
-                    <BookOpen className="w-6 h-6 text-primary" />
-                    <p className="text-sm font-medium text-primary">{module.title}</p>
-                </div>
-                <h1 className="font-headline text-3xl font-bold mt-1">
-                    {lesson?.title ?? "Modulzáró kvíz"}
-                </h1>
-            </div>
-
-            <div className="flex-grow overflow-auto p-6" ref={contentRef}>
-                {lesson && (
-                  <LessonView
-                    key={lesson.id}
-                    lesson={lesson}
-                    isCompleted={isLessonCompleted}
-                    onComplete={() => handleCompleteLesson(lesson.id)}
-                    onNextLesson={handleNextLesson}
-                    isLastLessonInModule={isLastLessonInModule}
-                  />
-                )}
-                {quiz && (
-                  <QuizView
-                    quiz={quiz}
-                    quizId={module.id}
-                    onQuizComplete={handleQuizComplete}
-                    score={quizScores[module.id]}
-                  />
-                )}
-            </div>
+      <div className="flex flex-col h-full">
+        <div className="flex-shrink-0 px-6 pt-4 border-b pb-4">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-6 h-6 text-primary" />
+            <p className="text-sm font-medium text-primary">{module.title}</p>
+          </div>
+          <h1 className="font-headline text-3xl font-bold mt-1">
+            {lesson?.title ?? 'Modulzáró kvíz'}
+          </h1>
         </div>
+
+        <div className="flex-grow overflow-auto p-6" ref={contentRef}>
+          {lesson && (
+            <LessonView
+              key={lesson.id}
+              lesson={lesson}
+              isCompleted={isLessonCompleted}
+              onComplete={() => handleCompleteLesson(lesson.id)}
+              onNextLesson={handleNextLesson}
+              isLastLessonInModule={isLastLessonInModule}
+            />
+          )}
+          {quiz && (
+            <QuizView
+              quiz={quiz}
+              quizId={module.id}
+              onQuizComplete={handleQuizComplete}
+              score={quizScores[module.id]}
+            />
+          )}
+        </div>
+      </div>
     );
   };
 
@@ -235,7 +294,7 @@ export default function Home() {
             )}
           </div>
         </header>
-        <main className="flex-grow" style={{ height: "calc(100vh - 65px)" }}>
+        <main className="flex-grow" style={{ height: 'calc(100vh - 65px)' }}>
           {renderContent()}
         </main>
       </SidebarInset>
@@ -248,15 +307,15 @@ export default function Home() {
 function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (module: Module) => void }) {
   const { toast } = useToast();
   const [isOpen, setIsOpen] = React.useState(false);
-  const [topic, setTopic] = React.useState("");
+  const [topic, setTopic] = React.useState('');
   const [isGenerating, setIsGenerating] = React.useState(false);
 
   const handleGenerate = async () => {
     if (!topic.trim()) {
       toast({
-        variant: "destructive",
-        title: "Hiba!",
-        description: "Kérlek, add meg a modul témáját.",
+        variant: 'destructive',
+        title: 'Hiba!',
+        description: 'Kérlek, add meg a modul témáját.',
       });
       return;
     }
@@ -265,17 +324,17 @@ function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (modu
       const newModule = await generateModule({ topic });
       onModuleGenerated(newModule);
       toast({
-        title: "Siker!",
+        title: 'Siker!',
         description: `Az új "${newModule.title}" modul sikeresen létrejött.`,
       });
       setIsOpen(false);
-      setTopic("");
+      setTopic('');
     } catch (error) {
-      console.error("Module generation failed:", error);
+      console.error('Module generation failed:', error);
       toast({
-        variant: "destructive",
-        title: "Hiba történt!",
-        description: "Nem sikerült a modult legenerálni. Kérlek, próbáld újra.",
+        variant: 'destructive',
+        title: 'Hiba történt!',
+        description: 'Nem sikerült a modult legenerálni. Kérlek, próbáld újra.',
       });
     } finally {
       setIsGenerating(false);

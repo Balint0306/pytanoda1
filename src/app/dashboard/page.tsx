@@ -1,4 +1,3 @@
-
 'use client';
 
 import { CodeDoctor } from '@/components/pylearn/code-doctor';
@@ -10,6 +9,138 @@ import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { ArrowRight, BookOpen, Star } from 'lucide-react';
+import { useCollection } from '@/firebase';
+import { useFirestore } from '@/firebase/provider';
+import { collection, query } from 'firebase/firestore';
+import { pythonCourse } from '@/lib/courses';
+import { Progress } from '@/components/ui/progress';
+
+export type UserProgress = {
+    id: string;
+    moduleId: string;
+    completedLessons: string[];
+    completedQuizzes: string[];
+    lastViewed: {
+        type: 'lesson' | 'quiz';
+        itemId: string;
+    };
+    quizScores: Record<string, number>;
+};
+
+
+function ProgressCard() {
+    const { user, initialising } = useUser();
+    const firestore = useFirestore();
+
+    const progressQuery = user ? query(collection(firestore, 'users', user.uid, 'progress')) : null;
+    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery, { listen: true });
+
+    if (isLoading || initialising) {
+        return (
+             <Card>
+                <CardHeader>
+                    <CardTitle>Haladásom</CardTitle>
+                    <CardDescription>Pillanat, töltöm a haladásodat...</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                </CardContent>
+            </Card>
+        )
+    }
+
+    if (!progressData || progressData.length === 0) {
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Haladásom</CardTitle>
+                    <CardDescription>Itt fogod látni, hol tartasz a kurzusban.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground">Még nem kezdted el a kurzust. Vágj bele!</p>
+                </CardContent>
+            </Card>
+        )
+    }
+
+    const totalLessons = pythonCourse.reduce((acc, mod) => acc + mod.lessons.length, 0);
+    const completedLessonsCount = progressData.reduce((acc, prog) => acc + (prog.completedLessons?.length || 0), 0);
+    const overallProgress = totalLessons > 0 ? (completedLessonsCount / totalLessons) * 100 : 0;
+
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Haladásom</CardTitle>
+                <CardDescription>A teljes kurzus {Math.round(overallProgress)}%-át végezted el.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Progress value={overallProgress} className="h-2 mb-4" />
+                <ul className="space-y-2">
+                    {pythonCourse.map(module => {
+                        const moduleProgress = progressData.find(p => p.moduleId === module.id);
+                        const completedInModule = moduleProgress?.completedLessons?.length || 0;
+                        const lessonsInModule = module.lessons.length;
+                        const modulePercentage = lessonsInModule > 0 ? (completedInModule / lessonsInModule) * 100 : 0;
+                        const isModuleComplete = (moduleProgress?.completedQuizzes || []).includes(module.id);
+                        
+                        return (
+                             <li key={module.id} className="text-sm text-muted-foreground">
+                                <div className="flex justify-between">
+                                    <span>{module.title}</span>
+                                    <span className="font-semibold">{isModuleComplete ? '100%' : `${Math.round(modulePercentage)}%`}</span>
+                                </div>
+                                <Progress value={isModuleComplete ? 100 : modulePercentage} className="h-1 mt-1" />
+                            </li>
+                        )
+                    })}
+                </ul>
+            </CardContent>
+        </Card>
+    );
+}
+
+function BadgesCard() {
+    const { user, initialising } = useUser();
+    const firestore = useFirestore();
+
+    const progressQuery = user ? query(collection(firestore, 'users', user.uid, 'progress')) : null;
+    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery, { listen: true });
+
+    if (isLoading || initialising) return <p>Betöltés...</p>;
+
+    const completedModules = progressData?.filter(p => (p.completedQuizzes || []).includes(p.moduleId)) || [];
+
+    return (
+         <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Star className="w-5 h-5 text-amber-500" />
+                    Jelvényeim
+                </CardTitle>
+                <CardDescription>Teljesítsd a modulokat, hogy megszerezd őket!</CardDescription>
+            </CardHeader>
+            <CardContent>
+                {completedModules.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                        {completedModules.map(p => {
+                            const module = pythonCourse.find(m => m.id === p.moduleId);
+                            return (
+                                <div key={p.id} className="flex flex-col items-center text-center p-2 bg-secondary rounded-lg w-20">
+                                    <Star className="w-8 h-8 text-amber-500 fill-amber-400" />
+                                    <span className="text-xs mt-1 font-semibold">{module?.title || 'Jelvény'}</span>
+                                </div>
+                            )
+                        })}
+                    </div>
+                ) : (
+                    <p className="text-muted-foreground">Még nincsenek jelvényeid. Kezdj el tanulni!</p>
+                )}
+            </CardContent>
+        </Card>
+    )
+}
+
 
 export default function DashboardPage() {
   const { user, initialising, signOut } = useUser();
@@ -71,27 +202,8 @@ export default function DashboardPage() {
                 </CardContent>
             </Card>
             <div className="space-y-8">
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Star className="w-5 h-5 text-amber-500" />
-                            Jelvényeim
-                        </CardTitle>
-                        <CardDescription>Teljesítsd a modulokat, hogy megszerezd őket!</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground">Még nincsenek jelvényeid. Kezdj el tanulni!</p>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Haladásom</CardTitle>
-                        <CardDescription>Itt fogod látni, hol tartasz a kurzusban.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground">A haladásod automatikusan mentésre kerül, amint elkezded a leckéket.</p>
-                    </CardContent>
-                </Card>
+                <BadgesCard />
+                <ProgressCard />
             </div>
         </div>
 

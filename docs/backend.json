@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -165,7 +166,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the UserProgress entity."
+          "description": "Unique identifier for the UserProgress entity, same as moduleId."
         },
         "userId": {
           "type": "string",
@@ -175,20 +176,35 @@
           "type": "string",
           "description": "Reference to Module. (Relationship: Module 1:N UserProgress)"
         },
-        "lastLessonId": {
-          "type": "string",
-          "description": "Reference to Lesson. (Relationship: Lesson 1:N UserProgress). The last lesson the user visited"
+        "lastViewed": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["lesson", "quiz"] },
+            "itemId": { "type": "string" }
+          }
         },
-        "completed": {
-          "type": "boolean",
-          "description": "Indicates whether the module is completed by the user."
+        "completedLessons": {
+          "type": "array",
+          "description": "A list of completed lesson IDs within the module.",
+          "items": { "type": "string" }
+        },
+        "completedQuizzes": {
+          "type": "array",
+          "description": "A list of completed quiz IDs (which are module IDs).",
+          "items": { "type": "string" }
+        },
+        "quizScores": {
+          "type": "object",
+          "description": "A map of quiz IDs to scores.",
+          "additionalProperties": {
+            "type": "number"
+          }
         }
       },
       "required": [
         "id",
         "userId",
-        "moduleId",
-        "completed"
+        "moduleId"
       ]
     }
   },
@@ -289,26 +305,26 @@
         }
       },
       {
-        "path": "/users/{userId}/progress/{progressId}",
+        "path": "/users/{userId}/progress/{moduleId}",
         "definition": {
           "entityName": "UserProgress",
           "schema": {
             "$ref": "#/backend/entities/UserProgress"
           },
-          "description": "Tracks user progress for modules. Accessible only by the authenticated user (path-based ownership).",
+          "description": "Tracks user progress for modules. The document ID should be the moduleId. Accessible only by the authenticated user (path-based ownership).",
           "params": [
             {
               "name": "userId",
               "description": "The unique identifier of the user."
             },
             {
-              "name": "progressId",
-              "description": "The unique identifier of the progress entry."
+              "name": "moduleId",
+              "description": "The unique identifier of the module, used as the progress entry's ID."
             }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to securely manage user data, learning modules, lessons, quizzes, questions, and user progress within the PyLearn application. It emphasizes authorization independence through path-based ownership and avoids the use of `get()` calls in security rules. All rules will authorize solely on `request.auth.uid`. This structure facilitates secure `list` operations, enforces data integrity, and maintains clear authorization intent.\n\n**Authorization Independence (Denormalization):**\nPath-based ownership is primarily employed to achieve authorization independence. For example, user progress is stored under `/users/{userId}/progress/{progressId}`, ensuring that only the authenticated user (`request.auth.uid == userId`) can access their own progress data. No denormalization is explicitly needed because the structure inherently ties data ownership to user IDs in the path.\n\n**Structural Segregation:**\nThe structure maintains clear segregation of data based on ownership and access needs. User-specific data (e.g., progress) is stored under `/users/{userId}`, while global data (e.g., modules, lessons, quizzes, questions) resides in top-level collections. This segregation simplifies security rules and improves maintainability.\n\n**Access Modeling:**\nPath-based ownership (`/users/{userId}/...`) is used for private user data. The structure does not require membership maps as access control is managed through user-specific paths. There are no global roles for admins in this model. If admin roles are required, a separate `/roles_admin/{uid}` collection could be created, with rules checking for the existence of a document at that path.\n\n**QAPs Support:**\nThe structural design inherently supports secure `list` operations. Since data access is primarily based on path ownership (`/users/{userId}`), listing operations are naturally scoped to the authenticated user's data. Global collections such as `/modules`, `/lessons`, `/quizzes` and `/questions` require no write access from the user. If users need to create modules, lessons, quizzes or questions they could have access to another collection under their user document, like `/users/{userId}/modules`, where they can create their own content that later will be validated and moved to the global collections by an admin user, using the proper privileges. \n\n**Invariants:**\nThe structure supports ownership invariants by embedding the user ID in the path. It also enforces timestamp consistency (if timestamps are added) using server timestamps in security rules. Denormalized data (e.g., copying module attributes into lessons) is avoided to simplify data management and reduce the risk of inconsistencies. If denormalization is necessary, consider using Cloud Functions to maintain data consistency across related documents during updates."
+    "reasoning": "The Firestore structure is designed to securely manage user data, learning modules, lessons, quizzes, questions, and user progress within the PyLearn application. It emphasizes authorization independence through path-based ownership and avoids the use of `get()` calls in security rules. All rules will authorize solely on `request.auth.uid`. This structure facilitates secure `list` operations, enforces data integrity, and maintains clear authorization intent.\n\n**Authorization Independence (Denormalization):**\nPath-based ownership is primarily employed to achieve authorization independence. For example, user progress is stored under `/users/{userId}/progress/{moduleId}`, ensuring that only the authenticated user (`request.auth.uid == userId`) can access their own progress data. The document ID for progress is the `moduleId` itself, creating a 1-to-1 relationship between a user's progress and a course module.\n\n**Structural Segregation:**\nThe structure maintains clear segregation of data based on ownership and access needs. User-specific data (e.g., progress) is stored under `/users/{userId}`, while global data (e.g., modules, lessons, quizzes, questions) resides in top-level collections. This segregation simplifies security rules and improves maintainability.\n\n**Access Modeling:**\nPath-based ownership (`/users/{userId}/...`) is used for private user data. The structure does not require membership maps as access control is managed through user-specific paths. There are no global roles for admins in this model. If admin roles are required, a separate `/roles_admin/{uid}` collection could be created, with rules checking for the existence of a document at that path.\n\n**QAPs Support:**\nThe structural design inherently supports secure `list` operations. Since data access is primarily based on path ownership (`/users/{userId}`), listing operations are naturally scoped to the authenticated user's data. Global collections such as `/modules`, `/lessons`, `/quizzes` and `/questions` require no write access from the user. If users need to create modules, lessons, quizzes or questions they could have access to another collection under their user document, like `/users/{userId}/modules`, where they can create their own content that later will be validated and moved to the global collections by an admin user, using the proper privileges. \n\n**Invariants:**\nThe structure supports ownership invariants by embedding the user ID in the path. It also enforces timestamp consistency (if timestamps are added) using server timestamps in security rules. Denormalized data (e.g., copying module attributes into lessons) is avoided to simplify data management and reduce the risk of inconsistencies. If denormalization is necessary, consider using Cloud Functions to maintain data consistency across related documents during updates."
   }
 }
