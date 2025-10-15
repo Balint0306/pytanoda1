@@ -13,8 +13,8 @@ import { type Difficulty } from "@/lib/types";
 import { Label } from "../ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { useCallback } from "react";
-import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/components/prism-python';
+import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/themes/prism-tomorrow.css';
 import ReactMarkdown from "react-markdown";
 
