@@ -68,7 +68,7 @@ export default function DashboardPage() {
                 </CardHeader>
                 <CardContent>
                     <p className="text-muted-foreground">Fejlesztés alatt...</p>
-                </Content>
+                </CardContent>
             </Card>
         </div>
 
