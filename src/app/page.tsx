@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -52,6 +53,13 @@ export default function Home() {
   const [quizScores, setQuizScores] = React.useState<Record<string, number>>(
     {}
   );
+  const contentRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
+  }, [activeItem]);
   
   const handleSelectItem = (
     type: "lesson" | "quiz",
@@ -161,7 +169,7 @@ export default function Home() {
                 </h1>
             </div>
 
-            <div className="flex-grow overflow-auto p-6">
+            <div className="flex-grow overflow-auto p-6" ref={contentRef}>
                 {lesson && (
                   <LessonView
                     key={lesson.id}
@@ -308,3 +316,5 @@ function ModuleGeneratorDialog({ onModuleGenerated }: { onModuleGenerated: (modu
     </Dialog>
   );
 }
+
+    
