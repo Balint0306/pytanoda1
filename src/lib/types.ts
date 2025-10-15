@@ -67,6 +67,7 @@ const QuestionOptionSchema = z.object({
 
 const QuestionSchema = z.object({
     id: z.string().describe("Egyedi azonosító a kérdésnek, pl. 'q-1-1'"),
+    title: z.string().optional().describe("A kérdés rövid címe vagy témája."),
     text: z.string().describe("A kérdés szövege."),
     options: z.array(QuestionOptionSchema).length(4).describe("Pontosan 4 válaszlehetőség."),
     correctOptionId: z.enum(["opt1", "opt2", "opt3", "opt4"]).describe("A helyes válaszlehetőség 'id'-ja."),
@@ -74,8 +75,8 @@ const QuestionSchema = z.object({
 });
 
 const LessonContentSchema = z.union([
-    z.object({ type: z.literal("paragraph"), text: z.string() }),
-    z.object({ type: z.literal("code"), code: z.string() }),
+    z.object({ type: z.enum(["paragraph"]), text: z.string() }),
+    z.object({ type: z.enum(["code"]), code: z.string() }),
 ]);
 
 const LessonSchema = z.object({
