@@ -1,306 +1,204 @@
 'use client';
 
-import * as React from 'react';
-import { gameCourse, type Module, type Lesson } from '@/lib/courses';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from '@/components/ui/sidebar';
-import { CourseSidebar } from '@/components/pylearn/course-sidebar';
-import { Gamepad2, Sparkles } from 'lucide-react';
-import { QuizView } from '@/components/pylearn/quiz-view';
-import { PyLearnLogo } from '@/components/icons/pylearn-logo';
-import { ChatAssistant } from '@/components/pylearn/chat-assistant';
+import { CodeDoctor } from '@/components/pylearn/code-doctor';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { PyLearnLogo } from '@/components/icons/pylearn-logo';
 import Link from 'next/link';
 import { useUser } from '@/firebase/auth/use-user';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, query, setDoc } from 'firebase/firestore';
-import { UserProgress } from '../dashboard/page';
-import { PygameRunner } from '@/components/pylearn/pygame-runner';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { ArrowRight, BookOpen, CheckCircle2, HelpCircle, Star, Trophy } from 'lucide-react';
+import { useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore } from '@/firebase/provider';
+import { collection, query } from 'firebase/firestore';
+import { pythonCourse } from '@/lib/courses';
+import { Progress } from '@/components/ui/progress';
+import { Separator } from '@/components/ui/separator';
 
-type ActiveItem = {
-  type: 'lesson' | 'quiz';
-  moduleId: string;
-  itemId: string;
+export type UserProgress = {
+    id: string;
+    moduleId: string;
+    completedLessons: string[];
+    completedQuizzes: string[];
+    lastViewed: {
+        type: 'lesson' | 'quiz';
+        itemId: string;
+    };
+    quizScores: Record<string, number>;
 };
 
-export default function GameCoursePage() {
-  const [course, setCourse] = React.useState<Module[]>(gameCourse);
-  const [activeItem, setActiveItem] = React.useState<ActiveItem | null>(null);
-  const [completedLessons, setCompletedLessons] = React.useState<Set<string>>(new Set());
-  const [completedQuizzes, setCompletedQuizzes] = React.useState<Set<string>>(new Set());
-  const [quizScores, setQuizScores] = React.useState<Record<string, number>>({});
-  const contentRef = React.useRef<HTMLDivElement>(null);
-  const { user } = useUser();
-  const firestore = useFirestore();
 
-  const progressQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return query(collection(firestore, 'users', user.uid, 'progress'));
-  }, [user, firestore]);
+function ProgressCard() {
+    const { user, initialising } = useUser();
+    const firestore = useFirestore();
 
-  const { data: progressData } = useCollection<UserProgress>(progressQuery);
+    const progressQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(collection(firestore, 'users', user.uid, 'progress'));
+    }, [user, firestore]);
+    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
 
-  React.useEffect(() => {
-    if (progressData) {
-      const allCompletedLessons = new Set<string>();
-      const allCompletedQuizzes = new Set<string>();
-      const allQuizScores: Record<string, number> = {};
-      let lastActive: ActiveItem | null = null;
-      
-      progressData.forEach(p => {
-        if (course.some(m => m.id === p.moduleId)) {
-            (p.completedLessons || []).forEach(lessonId => allCompletedLessons.add(lessonId));
-            (p.completedQuizzes || []).forEach(quizId => allCompletedQuizzes.add(quizId));
-            if (p.quizScores) {
-                Object.assign(allQuizScores, p.quizScores);
-            }
-            if(p.lastViewed && course.some(m => m.id === p.moduleId)) {
-                 lastActive = {
-                    type: p.lastViewed.type,
-                    moduleId: p.moduleId,
-                    itemId: p.lastViewed.itemId,
-                 }
-            }
-        }
-      });
-
-      setCompletedLessons(allCompletedLessons);
-      setCompletedQuizzes(allCompletedQuizzes);
-      setQuizScores(allQuizScores);
-      if(lastActive && !activeItem) {
-        setActiveItem(lastActive);
-      }
+    if (isLoading || initialising) {
+        return (
+             <div className="flex items-center justify-center p-8">
+                <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+             </div>
+        )
     }
-  }, [progressData, activeItem, course]);
 
+    const totalLessons = pythonCourse.reduce((acc, mod) => acc + mod.lessons.length, 0);
+    const totalQuizzes = pythonCourse.length;
+    const totalCompletableItems = totalLessons + totalQuizzes;
 
-  React.useEffect(() => {
-    if (contentRef.current) {
-      contentRef.current.scrollTop = 0;
-    }
-  }, [activeItem]);
-  
-  const updateProgress = React.useCallback(async (moduleId: string, updates: Partial<UserProgress>) => {
-    if (!user) return;
-    const progressRef = doc(firestore, 'users', user.uid, 'progress', moduleId);
+    const completedLessonsCount = progressData?.reduce((acc, prog) => acc + (prog.completedLessons?.length || 0), 0) || 0;
+    const completedQuizzesCount = progressData?.reduce((acc, prog) => acc + (prog.completedQuizzes?.length || 0), 0) || 0;
+    const completedItems = completedLessonsCount + completedQuizzesCount;
     
-    const existingProgress = progressData?.find(p => p.id === moduleId);
-
-    const newProgress: Partial<UserProgress> = {
-        ...existingProgress,
-        ...updates
-    };
-
-    if (updates.completedLessons) {
-        const combinedLessons = new Set([
-            ...(existingProgress?.completedLessons || []),
-            ...updates.completedLessons
-        ]);
-        newProgress.completedLessons = Array.from(combinedLessons);
-    }
-    
-    await setDoc(progressRef, newProgress, { merge: true });
-  }, [user, firestore, progressData]);
-
-  React.useEffect(() => {
-    if (activeItem && user) {
-        const { type, itemId, moduleId } = activeItem;
-        updateProgress(moduleId, { lastViewed: { type, itemId }});
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeItem, user]);
-  
-  const handleSelectItem = (type: 'lesson' | 'quiz', moduleId: string, itemId: string) => {
-    const newActiveItem = { type, moduleId, itemId };
-    setActiveItem(newActiveItem);
-  };
-
-  const handleCompleteLesson = (lessonId: string) => {
-    if (completedLessons.has(lessonId) || !user || !activeItem) return;
-
-    const newCompleted = new Set(completedLessons);
-    newCompleted.add(lessonId);
-    setCompletedLessons(newCompleted);
-    
-    updateProgress(activeItem.moduleId, {
-        completedLessons: Array.from(newCompleted).filter(id => course.find(m => m.id === activeItem.moduleId)?.lessons.some(l => l.id === id))
-    });
-  };
-
-  const handleNextLesson = () => {
-    if (!activeItem || activeItem.type !== 'lesson') return;
-
-    if (!completedLessons.has(activeItem.itemId)) {
-      return;
-    }
-
-    const currentModuleIndex = course.findIndex(m => m.id === activeItem.moduleId);
-    if (currentModuleIndex === -1) return;
-
-    const currentModule = course[currentModuleIndex];
-    const currentLessonIndex = currentModule.lessons.findIndex(l => l.id === activeItem.itemId);
-
-    if (currentLessonIndex < currentModule.lessons.length - 1) {
-      const nextLesson = currentModule.lessons[currentLessonIndex + 1];
-      handleSelectItem('lesson', currentModule.id, nextLesson.id);
-    } else {
-      handleSelectItem('quiz', currentModule.id, currentModule.id);
-    }
-  };
-
-  const handleQuizComplete = (quizId: string, score: number) => {
-    const newQuizScores = { ...quizScores, [quizId]: score };
-    setQuizScores(newQuizScores);
-
-    if (score >= 80) {
-      const newCompletedQuizzes = new Set(completedQuizzes);
-      newCompletedQuizzes.add(quizId);
-      setCompletedQuizzes(newCompletedQuizzes);
-      if (user) {
-        updateProgress(quizId, { 
-            quizScores: newQuizScores,
-            completedQuizzes: Array.from(newCompletedQuizzes)
-        });
-      }
-
-      const currentModuleIndex = course.findIndex(m => m.id === quizId);
-      if (currentModuleIndex > -1 && currentModuleIndex < course.length - 1) {
-        const nextModule = course[currentModuleIndex + 1];
-        if (nextModule && nextModule.lessons.length > 0) {
-          handleSelectItem('lesson', nextModule.id, nextModule.lessons[0].id);
-        }
-      }
-    } else {
-        if(user) {
-            updateProgress(quizId, { quizScores: newQuizScores });
-        }
-    }
-  };
-
-  const getActiveContent = (): {
-    module: Module | undefined;
-    lesson: Lesson | undefined;
-    quiz: Module['quiz'] | undefined;
-  } => {
-    if (!activeItem) return { module: undefined, lesson: undefined, quiz: undefined };
-    const module = course.find((m) => m.id === activeItem.moduleId);
-    if (!module) return { module: undefined, lesson: undefined, quiz: undefined };
-
-    if (activeItem.type === 'lesson') {
-      const lesson = module.lessons.find((l) => l.id === activeItem.itemId);
-      return { module, lesson, quiz: undefined };
-    }
-    if (activeItem.type === 'quiz') {
-      return { module, lesson: undefined, quiz: module.quiz };
-    }
-    return { module: undefined, lesson: undefined, quiz: undefined };
-  };
-
-  const { module, lesson, quiz } = getActiveContent();
-
-  const renderContent = () => {
-    if (!activeItem || !module) {
-      return (
-        <div className="flex flex-col items-center justify-center h-full text-center p-8 bg-background">
-          <Gamepad2 className="w-24 h-24 mb-6 text-accent" />
-          <h1 className="font-headline text-4xl font-bold text-foreground mb-2">
-            Üdv a Python Játék Kurzuson!
-          </h1>
-          <p className="text-muted-foreground max-w-md text-lg">
-            Készen állsz, hogy elkészítsd az első játékodat? Válassz egy leckét a bal oldali menüből, és vágj bele a Pygame világába!
-          </p>
-        </div>
-      );
-    }
-
-    const isLastLessonInModule = lesson ? module.lessons[module.lessons.length - 1].id === lesson.id : false;
-    const isLessonCompleted = lesson?.id ? completedLessons.has(lesson.id) : false;
+    const overallProgress = totalCompletableItems > 0 ? (completedItems / totalCompletableItems) * 100 : 0;
+    const highestScore = progressData ? Math.max(0, ...progressData.map(p => Object.values(p.quizScores || {})).flat()) : 0;
 
     return (
-      <div className="flex flex-col h-full">
-        <div className="flex-shrink-0 px-6 pt-4 border-b pb-4">
-          <div className="flex items-center gap-2">
-            <Gamepad2 className="w-6 h-6 text-accent" />
-            <p className="text-sm font-medium text-accent">{module.title}</p>
-          </div>
-          <h1 className="font-headline text-3xl font-bold mt-1">
-            {lesson?.title ?? 'Modulzáró kvíz'}
-          </h1>
+        <div className="flex flex-col h-full">
+            <CardHeader>
+                <CardTitle>Haladásom</CardTitle>
+                <CardDescription>A teljes kurzus {Math.round(overallProgress)}%-át végezted el.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+                <Progress value={overallProgress} className="h-2 mb-6" />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                    <div>
+                        <CheckCircle2 className="w-8 h-8 mx-auto text-green-500 mb-2" />
+                        <p className="font-bold text-2xl">{completedLessonsCount}</p>
+                        <p className="text-sm text-muted-foreground">Elvégzett lecke</p>
+                    </div>
+                    <div>
+                        <HelpCircle className="w-8 h-8 mx-auto text-blue-500 mb-2" />
+                        <p className="font-bold text-2xl">{completedQuizzesCount}</p>
+                        <p className="text-sm text-muted-foreground">Teljesített kvíz</p>
+                    </div>
+                    <div>
+                        <Trophy className="w-8 h-8 mx-auto text-amber-500 mb-2" />
+                        <p className="font-bold text-2xl">{highestScore}%</p>
+                        <p className="text-sm text-muted-foreground">Legjobb pontszám</p>
+                    </div>
+                </div>
+            </CardContent>
+             <CardFooter>
+                 <BadgesCard />
+             </CardFooter>
         </div>
-
-        <div className="flex-grow overflow-auto" ref={contentRef}>
-          {lesson && (
-            <PygameRunner
-                key={lesson.id}
-                lesson={lesson}
-                isCompleted={isLessonCompleted}
-                onComplete={() => handleCompleteLesson(lesson.id)}
-                onNextLesson={handleNextLesson}
-                isLastLessonInModule={isLastLessonInModule}
-             />
-          )}
-          {quiz && (
-            <div className='p-6'>
-                <QuizView
-                quiz={quiz}
-                quizId={module.id}
-                onQuizComplete={handleQuizComplete}
-                score={quizScores[module.id]}
-                />
-            </div>
-          )}
-        </div>
-      </div>
     );
-  };
+}
+
+function BadgesCard() {
+    const { user, initialising } = useUser();
+    const firestore = useFirestore();
+
+    const progressQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(collection(firestore, 'users', user.uid, 'progress'));
+    }, [user, firestore]);
+    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
+
+    const completedModules = progressData?.filter(p => (p.completedQuizzes || []).includes(p.moduleId)) || [];
+
+    return (
+         <div className="w-full">
+            <h4 className="font-semibold text-sm mb-2 text-muted-foreground">Jelvényeim</h4>
+            {isLoading || initialising ? <p>Betöltés...</p> : (
+                completedModules.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                        {completedModules.map(p => {
+                            const module = pythonCourse.find(m => m.id === p.moduleId);
+                            return (
+                                <div key={p.id} className="flex flex-col items-center text-center p-2 bg-secondary rounded-lg w-20" title={module?.title || 'Jelvény'}>
+                                    <Star className="w-8 h-8 text-amber-500 fill-amber-400" />
+                                    <span className="text-xs mt-1 font-semibold truncate w-full">{module?.title || 'Jelvény'}</span>
+                                </div>
+                            )
+                        })}
+                    </div>
+                ) : (
+                    <p className="text-sm text-muted-foreground">Teljesítsd a modulokat, hogy megszerezd őket!</p>
+                )
+            )}
+        </div>
+    )
+}
+
+
+export default function DashboardPage() {
+  const { user, initialising, signOut } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!initialising && !user) {
+      router.replace('/login');
+    }
+  }, [initialising, user, router]);
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.push('/');
+  }
+
+  if (initialising || !user) {
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-secondary/40">
+            <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+    );
+  }
 
   return (
-    <SidebarProvider>
-      <Sidebar side="left" variant="sidebar" collapsible="icon">
-        <SidebarHeader>
+    <div className="min-h-screen bg-secondary/40">
+      <header className="bg-background border-b sticky top-0 z-10">
+        <div className="container mx-auto flex items-center justify-between p-4">
           <Link href="/" className="flex items-center gap-2">
             <PyLearnLogo className="w-8 h-8 text-primary" />
             <span className="font-headline text-2xl font-bold text-foreground">
               PyTanoda
             </span>
           </Link>
-        </SidebarHeader>
-        <SidebarContent>
-          <CourseSidebar
-            course={course}
-            activeItem={activeItem}
-            completedLessons={completedLessons}
-            completedQuizzes={completedQuizzes}
-            onSelectItem={handleSelectItem}
-          />
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex items-center justify-between p-2 lg:p-4 border-b h-[65px]">
-          <SidebarTrigger />
           <div className="flex items-center gap-4">
-            {user ? (
-                 <Button asChild variant="outline">
-                    <Link href="/dashboard">Műszerfal</Link>
-                 </Button>
-            ) : (
-                <Button asChild variant="outline">
-                    <Link href="/login">Bejelentkezés</Link>
-                </Button>
-            )}
+            <p className="text-sm text-muted-foreground hidden sm:block">{user.email}</p>
+            <Button variant="ghost" onClick={handleSignOut}>Kijelentkezés</Button>
           </div>
-        </header>
-        <main className="flex-grow" style={{ height: 'calc(100vh - 65px)' }}>
-          {renderContent()}
-        </main>
-      </SidebarInset>
-      <ChatAssistant lesson={lesson} />
-    </SidebarProvider>
+        </div>
+      </header>
+      <main className="container mx-auto p-4 md:p-8 grid gap-8">
+        <div>
+            <h1 className="text-4xl font-bold font-headline">Üdvözlünk újra, {user.displayName?.split(' ')[0] || user.email?.split('@')[0]}!</h1>
+            <p className="text-muted-foreground mt-2">Folytasd a tanulást ott, ahol abbahagytad, és kövesd nyomon a haladásodat.</p>
+        </div>
+        
+        <div className="grid gap-8">
+          <Card className="grid md:grid-cols-2 overflow-hidden">
+              <div className="p-8 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-primary/10 to-transparent">
+                   <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                      <BookOpen className="w-7 h-7 text-primary" />
+                      Python Kurzus
+                  </CardTitle>
+                  <CardDescription className="mt-2 mb-6">Folytasd a Python programozás alapjainak elsajátítását az interaktív kurzusunkkal.</CardDescription>
+                  <Button asChild size="lg" className="self-start">
+                      <Link href="/">
+                          Kurzus folytatása <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                  </Button>
+              </div>
+              <div className="flex flex-col border-t md:border-t-0 md:border-l">
+                  <ProgressCard />
+              </div>
+          </Card>
+        </div>
+
+
+        <div>
+            <CodeDoctor />
+        </div>
+
+      </main>
+    </div>
   );
 }
