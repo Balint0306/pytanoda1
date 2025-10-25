@@ -7,7 +7,7 @@ import Editor from "react-simple-code-editor";
 import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/themes/prism-tomorrow.css';
 import 'prismjs/components/prism-python';
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -29,8 +29,20 @@ export function PygameRunner({
     const { toast } = useToast();
     const [code, setCode] = React.useState(lesson.content.find(c => c.type === 'code')?.code || '');
     const [isRunning, setIsRunning] = React.useState(false);
+    const [isPyScriptReady, setIsPyScriptReady] = useState(false);
     const terminalRef = useRef<HTMLDivElement>(null);
     const gameContainerId = `game-container-${lesson.id}`;
+
+    useEffect(() => {
+        const checkPyScript = setInterval(() => {
+            if (window.pyscript) {
+                setIsPyScriptReady(true);
+                clearInterval(checkPyScript);
+            }
+        }, 100);
+
+        return () => clearInterval(checkPyScript);
+    }, []);
 
     const handleRunCode = async () => {
         setIsRunning(true);
@@ -44,7 +56,6 @@ export function PygameRunner({
         );
         
         try {
-            // Check if pyscript is available on the window object
             if (window.pyscript) {
                  await window.pyscript.run(modifiedCode);
             } else {
@@ -108,9 +119,9 @@ export function PygameRunner({
             <div className="flex-grow flex flex-col relative">
                  <div className="p-2 border-b flex items-center justify-between bg-secondary/30">
                     <p className="text-sm font-semibold ml-2">kód.py</p>
-                     <Button onClick={handleRunCode} size="sm">
+                     <Button onClick={handleRunCode} size="sm" disabled={!isPyScriptReady || isRunning}>
                         <Play className="mr-2 h-4 w-4" />
-                        {isRunning ? 'Fut...' : 'Futtatás'}
+                        {!isPyScriptReady ? 'PyScript töltése...' : (isRunning ? 'Fut...' : 'Futtatás')}
                     </Button>
                  </div>
                  <div className="code-editor flex-grow">
@@ -120,6 +131,7 @@ export function PygameRunner({
                         highlight={(code) => highlight(code, languages.python, 'python')}
                         padding={16}
                         className="h-full"
+                        disabled={!isPyScriptReady}
                     />
                  </div>
             </div>
@@ -134,7 +146,10 @@ export function PygameRunner({
                     {!isRunning && (
                          <div className="absolute inset-0 flex flex-col items-center justify-center h-full text-gray-400 bg-black z-10">
                             <Play className="w-16 h-16 mb-4" />
-                            <p>Nyomd meg a 'Futtatás' gombot a játék indításához.</p>
+                            {isPyScriptReady ? 
+                                <p>Nyomd meg a 'Futtatás' gombot a játék indításához.</p> :
+                                <p>PyScript környezet betöltése...</p>
+                            }
                         </div>
                     )}
                  </div>
