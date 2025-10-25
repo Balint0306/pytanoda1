@@ -8,11 +8,11 @@ import Link from 'next/link';
 import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, HelpCircle, Star, Trophy } from 'lucide-react';
+import { ArrowRight, CheckCircle2, HelpCircle, Star, Trophy, Book } from 'lucide-react';
 import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import { collection, query } from 'firebase/firestore';
-import { allCourses } from '@/lib/courses';
+import { allCourses, type Course, type Module } from '@/lib/courses';
 import { Progress } from '@/components/ui/progress';
 
 export type UserProgress = {
@@ -29,46 +29,41 @@ export type UserProgress = {
 };
 
 
-function ProgressCard() {
-    const { user, initialising } = useUser();
-    const firestore = useFirestore();
+function CourseProgressCard({ course, userProgress }: { course: Course; userProgress: UserProgress[] | null }) {
+    const courseModuleIds = new Set(course.modules.map(m => m.id));
 
-    const progressQuery = useMemoFirebase(() => {
-        if (!user) return null;
-        return query(collection(firestore, 'users', user.uid, 'progress'));
-    }, [user, firestore]);
+    const courseProgressData = userProgress?.filter(p => courseModuleIds.has(p.moduleId)) || [];
 
-    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
-
-    if (isLoading || initialising) {
-        return (
-             <div className="flex items-center justify-center p-8">
-                <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-             </div>
-        )
-    }
-    
-    const totalLessons = allCourses.reduce((courseAcc, course) => courseAcc + course.modules.reduce((moduleAcc, mod) => moduleAcc + mod.lessons.length, 0), 0);
-    const totalQuizzes = allCourses.reduce((acc, course) => acc + course.modules.length, 0);
+    const totalLessons = course.modules.reduce((acc, mod) => acc + mod.lessons.length, 0);
+    const totalQuizzes = course.modules.length;
     const totalCompletableItems = totalLessons + totalQuizzes;
 
-    const completedLessonsCount = progressData?.reduce((acc, prog) => acc + (prog.completedLessons?.length || 0), 0) || 0;
-    const completedQuizzesCount = progressData?.reduce((acc, prog) => acc + (prog.completedQuizzes?.length || 0), 0) || 0;
+    const completedLessonsCount = courseProgressData.reduce((acc, prog) => acc + (prog.completedLessons?.length || 0), 0);
+    const completedQuizzesCount = courseProgressData.reduce((acc, prog) => acc + (prog.completedQuizzes?.length || 0), 0);
     const completedItems = completedLessonsCount + completedQuizzesCount;
-    
+
     const overallProgress = totalCompletableItems > 0 ? (completedItems / totalCompletableItems) * 100 : 0;
-    const highestScore = progressData && progressData.length > 0 
-        ? Math.max(0, ...progressData.map(p => Object.values(p.quizScores || {})).flat()) 
+    const highestScore = courseProgressData.length > 0
+        ? Math.max(0, ...courseProgressData.map(p => Object.values(p.quizScores || {})).flat())
         : 0;
 
     return (
-        <div className="flex flex-col h-full">
+        <Card className="flex flex-col">
             <CardHeader>
-                <CardTitle>Összesített haladásom</CardTitle>
-                <CardDescription>A kurzusok {Math.round(overallProgress)}%-át végezted el.</CardDescription>
+                 <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                      {course.id === 'advanced-python' ? <Star className="w-7 h-7 text-amber-500" /> : <Book className="w-7 h-7 text-primary" />}
+                      {course.title}
+                  </CardTitle>
+                <CardDescription>{course.description}</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
-                <Progress value={overallProgress} className="h-2 mb-6" />
+                 <div className="mb-6">
+                    <div className="flex justify-between items-center mb-1">
+                        <span className="text-sm font-medium text-muted-foreground">Haladás</span>
+                        <span className="text-sm font-bold">{Math.round(overallProgress)}%</span>
+                    </div>
+                    <Progress value={overallProgress} className="h-2" />
+                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
                     <div>
                         <CheckCircle2 className="w-8 h-8 mx-auto text-green-500 mb-2" />
@@ -88,50 +83,48 @@ function ProgressCard() {
                 </div>
             </CardContent>
              <CardFooter>
-                 <BadgesCard />
+                 <Button asChild className="w-full">
+                    <Link href="/">
+                        Kurzus folytatása <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
              </CardFooter>
-        </div>
+        </Card>
     );
 }
 
-function BadgesCard() {
-    const { user, initialising } = useUser();
-    const firestore = useFirestore();
-
-    const progressQuery = useMemoFirebase(() => {
-        if (!user) return null;
-        return query(collection(firestore, 'users', user.uid, 'progress'));
-    }, [user, firestore]);
-
-    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
-    
+function BadgesCard({ userProgress }: { userProgress: UserProgress[] | null }) {
     const allModules = allCourses.flatMap(course => course.modules);
     
-    const completedModules = progressData?.filter(p => 
+    const completedModules = userProgress?.filter(p => 
         (p.completedQuizzes || []).includes(p.moduleId)
     ) || [];
 
     return (
-         <div className="w-full">
-            <h4 className="font-semibold text-sm mb-2 text-muted-foreground">Jelvényeim</h4>
-            {isLoading || initialising ? <p>Betöltés...</p> : (
-                completedModules.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
+        <Card>
+            <CardHeader>
+                 <CardTitle>Jelvényeim</CardTitle>
+                 <CardDescription>A sikeresen teljesített modulokért szerzett jelvényeid.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 {completedModules.length > 0 ? (
+                    <div className="flex flex-wrap gap-4">
                         {completedModules.map(p => {
                             const module = allModules.find(m => m.id === p.moduleId);
+                            if (!module) return null;
                             return (
-                                <div key={p.id} className="flex flex-col items-center text-center p-2 bg-secondary rounded-lg w-20" title={module?.title || 'Jelvény'}>
-                                    <Star className="w-8 h-8 text-amber-500 fill-amber-400" />
-                                    <span className="text-xs mt-1 font-semibold truncate w-full">{module?.title || 'Jelvény'}</span>
+                                <div key={p.id} className="flex flex-col items-center text-center p-2 bg-secondary rounded-lg w-24" title={module.title}>
+                                    <Star className="w-10 h-10 text-amber-500 fill-amber-400 mb-2" />
+                                    <span className="text-xs mt-1 font-semibold text-center w-full">{module.title}</span>
                                 </div>
                             )
                         })}
                     </div>
                 ) : (
-                    <p className="text-sm text-muted-foreground">Teljesítsd a modulokat, hogy megszerezd őket!</p>
-                )
-            )}
-        </div>
+                    <p className="text-sm text-muted-foreground py-8 text-center">Még nem szereztél jelvényt. Teljesíts egy modult, hogy megkapd az elsőt!</p>
+                )}
+            </CardContent>
+        </Card>
     )
 }
 
@@ -139,6 +132,15 @@ function BadgesCard() {
 export default function DashboardPage() {
   const { user, initialising, signOut } = useUser();
   const router = useRouter();
+  const firestore = useFirestore();
+
+  const progressQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(firestore, 'users', user.uid, 'progress'));
+  }, [user, firestore]);
+
+  const { data: userProgress, isLoading } = useCollection<UserProgress>(progressQuery);
+
 
   useEffect(() => {
     if (!initialising && !user) {
@@ -151,7 +153,7 @@ export default function DashboardPage() {
     router.push('/');
   }
 
-  if (initialising || !user) {
+  if (initialising || !user || isLoading) {
     return (
         <div className="min-h-screen flex items-center justify-center bg-secondary/40">
             <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -181,29 +183,19 @@ export default function DashboardPage() {
             <p className="text-muted-foreground mt-2">Folytasd a tanulást ott, ahol abbahagytad, és kövesd nyomon a haladásodat.</p>
         </div>
         
-        <div className="grid gap-8">
-          <Card className="grid md:grid-cols-2 overflow-hidden">
-              <div className="p-8 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-primary/10 to-transparent">
-                   <CardTitle className="flex items-center gap-2 text-2xl font-headline">
-                      <BookOpen className="w-7 h-7 text-primary" />
-                      Kurzusok
-                  </CardTitle>
-                  <CardDescription className="mt-2 mb-6">Folytasd a Python programozás alapjainak elsajátítását az interaktív kurzusainkkal.</CardDescription>
-                  <Button asChild size="lg" className="self-start">
-                      <Link href="/">
-                          Kurzusok megtekintése <ArrowRight className="ml-2 h-4 w-4" />
-                      </Link>
-                  </Button>
-              </div>
-              <div className="flex flex-col border-t md:border-t-0 md:border-l">
-                  <ProgressCard />
-              </div>
-          </Card>
+        <div className="grid md:grid-cols-2 gap-8">
+            {allCourses.map(course => (
+                <CourseProgressCard key={course.id} course={course} userProgress={userProgress} />
+            ))}
         </div>
 
-
-        <div>
-            <CodeDoctor />
+        <div className="grid lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+                <CodeDoctor />
+            </div>
+            <div>
+                <BadgesCard userProgress={userProgress} />
+            </div>
         </div>
 
       </main>
