@@ -7,22 +7,9 @@ import Editor from "react-simple-code-editor";
 import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/themes/prism-tomorrow.css';
 import 'prismjs/components/prism-python';
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-
-
-declare global {
-    namespace JSX {
-        interface IntrinsicElements {
-            'py-terminal': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
-            'py-script': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
-                src?: string;
-                "output-id"?: string;
-            };
-        }
-    }
-}
 
 interface PygameRunnerProps {
   lesson: Lesson;
@@ -42,31 +29,41 @@ export function PygameRunner({
     const { toast } = useToast();
     const [code, setCode] = React.useState(lesson.content.find(c => c.type === 'code')?.code || '');
     const [isRunning, setIsRunning] = React.useState(false);
-    const [scriptContent, setScriptContent] = React.useState('');
-
-    // Generate unique IDs based on lesson ID to prevent conflicts
+    const terminalRef = useRef<HTMLDivElement>(null);
     const gameContainerId = `game-container-${lesson.id}`;
-    const terminalId = `terminal-${lesson.id}`;
-    const scriptId = `script-tag-${lesson.id}`;
 
-    const handleRunCode = () => {
+    const handleRunCode = async () => {
         setIsRunning(true);
-
-        // This is a bit of a hack, but it's the most reliable way to tell pyscript
-        // where to render the pygame display. We inject the target into the set_mode call.
+        if (terminalRef.current) {
+            terminalRef.current.innerHTML = '';
+        }
+        
         const modifiedCode = code.replace(
             /pygame\.display\.set_mode\((.*?)\)/,
             `pygame.display.set_mode($1, target="${gameContainerId}")`
         );
         
-        setScriptContent(modifiedCode);
-
-        if (!isCompleted) {
-            onComplete();
+        try {
+            // Check if pyscript is available on the window object
+            if (window.pyscript) {
+                 await window.pyscript.run(modifiedCode);
+            } else {
+                throw new Error("PyScript is not loaded yet.");
+            }
+        } catch (error) {
+            console.error("PyScript execution error:", error);
+             if (terminalRef.current) {
+                const errorMessage = (error as Error).message;
+                terminalRef.current.innerText = errorMessage;
+            }
+        } finally {
+            if (!isCompleted) {
+                onComplete();
+            }
         }
     };
     
-    React.useEffect(() => {
+    useEffect(() => {
         if(isCompleted && isRunning) {
             toast({
                 title: "Lecke teljesítve!",
@@ -75,12 +72,19 @@ export function PygameRunner({
         }
     }, [isCompleted, isRunning, toast]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         // When the lesson changes, reset the code and running state
         setCode(lesson.content.find(c => c.type === 'code')?.code || '');
         setIsRunning(false);
-        setScriptContent(''); // Clear the script content
-    }, [lesson]);
+        if (terminalRef.current) {
+            terminalRef.current.innerHTML = '';
+        }
+        // Also clear the game container
+        const gameContainer = document.getElementById(gameContainerId);
+        if (gameContainer) {
+            gameContainer.innerHTML = '';
+        }
+    }, [lesson, gameContainerId]);
 
   return (
     <div className="grid md:grid-cols-2 h-full">
@@ -104,7 +108,7 @@ export function PygameRunner({
             <div className="flex-grow flex flex-col relative">
                  <div className="p-2 border-b flex items-center justify-between bg-secondary/30">
                     <p className="text-sm font-semibold ml-2">kód.py</p>
-                     <Button onClick={handleRunCode} disabled={isRunning} size="sm">
+                     <Button onClick={handleRunCode} size="sm">
                         <Play className="mr-2 h-4 w-4" />
                         {isRunning ? 'Fut...' : 'Futtatás'}
                     </Button>
@@ -118,12 +122,6 @@ export function PygameRunner({
                         className="h-full"
                     />
                  </div>
-                 {/* This script tag will be populated with the modified code on run */}
-                 {scriptContent && (
-                    <py-script key={scriptId} output-id={terminalId}>
-                        {scriptContent}
-                    </py-script>
-                 )}
             </div>
             
             {/* Game Output */}
@@ -139,9 +137,8 @@ export function PygameRunner({
                             <p>Nyomd meg a 'Futtatás' gombot a játék indításához.</p>
                         </div>
                     )}
-                     <div id={terminalId} className="absolute bottom-0 left-0 w-full text-xs text-white p-2 bg-black/50 z-20 pointer-events-none">
-                        <py-terminal></py-terminal>
-                     </div>
+                 </div>
+                 <div ref={terminalRef} className="absolute bottom-0 left-0 w-full text-xs text-white p-2 bg-black/50 z-20 pointer-events-none font-mono whitespace-pre-wrap">
                  </div>
             </div>
              <div className="p-4 border-t bg-secondary/30 flex justify-end">
