@@ -10,12 +10,14 @@ import { diagnoseCode } from '@/ai/flows/code-doctor-flow';
 import { Skeleton } from '../ui/skeleton';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { useUser } from '@/firebase/auth/use-user';
 
 export function CodeDoctor() {
   const [code, setCode] = useState('');
   const [analysis, setAnalysis] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { user } = useUser();
 
   const handleAnalyze = async () => {
     if (!code.trim()) return;
@@ -24,7 +26,10 @@ export function CodeDoctor() {
     setAnalysis('');
 
     try {
-      const result = await diagnoseCode({ code });
+      const result = await diagnoseCode({
+        code,
+        userName: user?.displayName?.split(' ')[0] || undefined
+      });
       setAnalysis(result);
     } catch (err) {
       console.error(err);

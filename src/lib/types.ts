@@ -24,6 +24,7 @@ export type ChatOutput = z.infer<typeof ChatOutputSchema>;
 export const TaskCheckInputSchema = z.object({
   taskDescription: z.string().describe("A feladat leírása, amit a felhasználónak meg kell oldania."),
   userCode: z.string().describe("A felhasználó által beküldött Python kód."),
+  userName: z.string().optional().describe("A felhasználó neve, ha be van jelentkezve."),
 });
 export type TaskCheckInput = z.infer<typeof TaskCheckInputSchema>;
 

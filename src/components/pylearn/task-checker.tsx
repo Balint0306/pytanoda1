@@ -12,9 +12,10 @@ import { cn } from "@/lib/utils";
 import Editor from "react-simple-code-editor";
 import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/themes/prism-tomorrow.css';
-import 'prismjs/components/prism-python';
+import 'prismjs/components/prism-python.min.js';
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useUser } from "@/firebase/auth/use-user";
 
 
 interface TaskCheckerProps {
@@ -27,6 +28,7 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
     const [result, setResult] = useState<TaskCheckResult | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const editorRef = React.useRef<any>(null);
+    const { user } = useUser();
 
 
     useEffect(() => {
@@ -41,6 +43,7 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
             const checkResult = await checkTask({
                 taskDescription: task.description,
                 userCode: code,
+                userName: user?.displayName?.split(' ')[0] || undefined
             });
             setResult(checkResult);
             if (checkResult.isCorrect) {

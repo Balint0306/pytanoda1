@@ -34,10 +34,9 @@ Elemezd a diák megoldását!
 
 1.  Határozd meg, hogy a kód helyesen oldja-e meg a feladatot funkcionálisan. A megoldásnak nem kell szó szerint tökéletesnek lennie, de a feladat célját el kell érnie.
 2.  Adj rövid, de informatív visszajelzést magyarul!
-    - Ha a megoldás helyes, dicsérd meg a diákot (pl. "Szép munka, Bálint!", "Tökéletes megoldás, Laura!").
+    - Ha a megoldás helyes, dicsérd meg a diákot! Ha meg van adva a felhasználónév (userName), azt használd (pl. "Szép munka, {{userName}}!", "Tökéletes megoldás, {{userName}}!"), ha nincs, használj általános dicséretet.
     - Ha a megoldás hibás vagy hiányos, udvariasan jelezd a problémát, és adj egy tippet, ami a helyes irányba tereli, de ne add meg a teljes megoldást. (pl. "Majdnem jó! Nézd meg, hogyan lehet egy változó értékét kiíratni.", "Jó az irány, de a ciklusnak nem a megfelelő tartományban kell futnia.").
     - A visszajelzés legyen bátorító. Használj markdown formázást (pl. vastagítás), ha kiemelsz valamit.
-    - Ha nevet kell használnod, a fiú név mindig **Bálint**, a lány név mindig **Laura** legyen.
 
 Állítsd be az 'isCorrect' mezőt 'true'-ra, ha a megoldás helyes, és 'false'-ra, ha nem. A 'feedback' mezőbe írd a szöveges értékelést.`,
 });
