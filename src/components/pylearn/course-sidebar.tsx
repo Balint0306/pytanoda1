@@ -13,10 +13,9 @@ import {
   CheckCircle2,
   ChevronRight,
   HelpCircle,
-  ArrowLeft
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { Button } from "../ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 type ActiveItem = {
   type: "lesson" | "quiz";
@@ -26,20 +25,22 @@ type ActiveItem = {
 
 interface CourseSidebarProps {
   course: Course;
+  allCourses: Course[];
   activeItem: ActiveItem | null;
   completedLessons: Set<string>;
   completedQuizzes: Set<string>;
   onSelectItem: (type: "lesson" | "quiz", moduleId: string, itemId: string) => void;
-  onBackToCourses: () => void;
+  onCourseChange: (courseId: string) => void;
 }
 
 export function CourseSidebar({
   course,
+  allCourses,
   activeItem,
   completedLessons,
   completedQuizzes,
   onSelectItem,
-  onBackToCourses,
+  onCourseChange,
 }: CourseSidebarProps) {
   const totalLessons = course.modules.reduce(
     (sum, module) => sum + module.lessons.length,
@@ -59,18 +60,30 @@ export function CourseSidebar({
 
   return (
     <div className="flex flex-col h-full">
-       <div className="p-4 border-b">
-         <Button variant="ghost" onClick={onBackToCourses} className="mb-4 w-full justify-start">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Vissza a kurzusokhoz
-        </Button>
-        <h3 className="font-bold text-lg px-2">{course.title}</h3>
-        <label className="text-sm font-medium text-muted-foreground px-2">
-          Haladás a kurzussal
-        </label>
-        <div className="flex items-center gap-2 mt-1 px-2">
-          <Progress value={progress} className="h-2" />
-          <span className="text-xs font-semibold">{Math.round(progress)}%</span>
+       <div className="p-4 border-b space-y-4">
+        <div>
+            <label className="text-xs font-semibold text-muted-foreground px-2">
+                Aktuális kurzus
+            </label>
+            <Select value={course.id} onValueChange={onCourseChange}>
+                <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Válassz kurzust" />
+                </SelectTrigger>
+                <SelectContent>
+                    {allCourses.map(c => (
+                        <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </div>
+        <div>
+            <label className="text-xs font-semibold text-muted-foreground px-2">
+            Haladás a kurzussal
+            </label>
+            <div className="flex items-center gap-2 mt-1 px-2">
+            <Progress value={progress} className="h-2" />
+            <span className="text-xs font-semibold">{Math.round(progress)}%</span>
+            </div>
         </div>
       </div>
       <Accordion

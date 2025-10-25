@@ -37,7 +37,6 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, setDoc } from 'firebase/firestore';
 import { UserProgress } from './dashboard/page';
 import { Slider } from '@/components/ui/slider';
-import { CourseSelector } from '@/components/pylearn/course-selector';
 
 type ActiveItem = {
   type: 'lesson' | 'quiz';
@@ -48,7 +47,7 @@ type ActiveItem = {
 export default function Home() {
   const { toast } = useToast();
   const [courses, setCourses] = React.useState<Course[]>(allCourses);
-  const [selectedCourse, setSelectedCourse] = React.useState<Course | null>(null);
+  const [selectedCourse, setSelectedCourse] = React.useState<Course | null>(allCourses.find(c => c.id === 'python-basics') || allCourses[0]);
   const [activeItem, setActiveItem] = React.useState<ActiveItem | null>(null);
   const [completedLessons, setCompletedLessons] = React.useState<Set<string>>(new Set());
   const [completedQuizzes, setCompletedQuizzes] = React.useState<Set<string>>(new Set());
@@ -95,7 +94,7 @@ export default function Home() {
       if(lastActive && !activeItem) {
         // Find which course the last viewed module belongs to
         const courseOfLastModule = allCourses.find(c => c.modules.some(m => m.id === lastViewedModuleId));
-        if (courseOfLastModule && !selectedCourse) {
+        if (courseOfLastModule && (!selectedCourse || selectedCourse.id !== courseOfLastModule.id)) {
           setSelectedCourse(courseOfLastModule);
         }
         setActiveItem(lastActive);
@@ -239,14 +238,10 @@ export default function Home() {
     return { module: undefined, lesson: undefined, quiz: undefined };
   };
 
-  if (!selectedCourse) {
-      return <CourseSelector courses={courses} onSelectCourse={setSelectedCourse} />;
-  }
-
-
   const { module, lesson, quiz } = getActiveContent();
 
   const handleModuleGenerated = (newModule: Module) => {
+      if (!selectedCourse) return;
       const updatedCourse = {
           ...selectedCourse,
           modules: [...selectedCourse.modules, newModule]
@@ -257,12 +252,12 @@ export default function Home() {
   }
 
   const renderContent = () => {
-    if (!activeItem || !module) {
+    if (!activeItem || !module || !selectedCourse) {
       return (
         <div className="flex flex-col items-center justify-center h-full text-center p-8 bg-background">
           <PyLearnLogo className="w-24 h-24 mb-6 text-primary" />
           <h1 className="font-headline text-4xl font-bold text-foreground mb-2">
-            Üdvözlünk a {selectedCourse.title} kurzuson!
+            Üdvözlünk a PyTanodában!
           </h1>
           <p className="text-muted-foreground max-w-md text-lg">
             Kezdd meg interaktív utazásodat! Válassz egy leckét a bal oldali menüből, vagy generálj egy teljesen új tananyagot az AI segítségével!
@@ -309,6 +304,15 @@ export default function Home() {
       </div>
     );
   };
+  
+    const handleCourseChange = (courseId: string) => {
+        const newCourse = courses.find(c => c.id === courseId);
+        if (newCourse) {
+            setSelectedCourse(newCourse);
+            setActiveItem(null); // Reset active item when changing course
+        }
+    };
+
 
   return (
     <SidebarProvider>
@@ -322,14 +326,17 @@ export default function Home() {
           </div>
         </SidebarHeader>
         <SidebarContent>
-          <CourseSidebar
-            course={selectedCourse}
-            activeItem={activeItem}
-            completedLessons={completedLessons}
-            completedQuizzes={completedQuizzes}
-            onSelectItem={handleSelectItem}
-            onBackToCourses={() => setSelectedCourse(null)}
-          />
+          {selectedCourse && (
+            <CourseSidebar
+                course={selectedCourse}
+                allCourses={courses}
+                activeItem={activeItem}
+                completedLessons={completedLessons}
+                completedQuizzes={completedQuizzes}
+                onSelectItem={handleSelectItem}
+                onCourseChange={handleCourseChange}
+            />
+           )}
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
