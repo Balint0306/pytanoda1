@@ -35,10 +35,12 @@ export function PygameRunner({
 
     useEffect(() => {
         const handlePyReady = () => {
+            console.log("PyScript is ready!");
             setIsPyScriptReady(true);
         };
 
         // Check if pyscript is already ready when the component mounts
+        // The `interpreter` property is a good indicator of full readiness
         if (window.pyscript?.interpreter) {
              handlePyReady();
         } else {
@@ -46,7 +48,10 @@ export function PygameRunner({
             window.addEventListener('py:ready', handlePyReady, { once: true });
         }
         
-        return () => window.removeEventListener('py:ready', handlePyReady);
+        // Cleanup the event listener when the component unmounts
+        return () => {
+            window.removeEventListener('py:ready', handlePyReady);
+        };
     }, []);
 
     const handleRunCode = async () => {
@@ -56,6 +61,7 @@ export function PygameRunner({
         }
         
         // This is a more robust way to ensure the display is set to the correct target
+        // It replaces any existing set_mode with one that has our target
         const modifiedCode = code.replace(
             /pygame\.display\.set_mode\((.*?)\)/g,
             `pygame.display.set_mode($1, target="${gameContainerId}")`
@@ -89,8 +95,8 @@ export function PygameRunner({
         }
     }, [isCompleted, isRunning, toast]);
 
+    // Effect to reset state when the lesson changes
     useEffect(() => {
-        // When the lesson changes, reset the code and running state
         setCode(lesson.content.find(c => c.type === 'code')?.code || '');
         setIsRunning(false);
         if (terminalRef.current) {
@@ -125,9 +131,9 @@ export function PygameRunner({
             <div className="flex-grow flex flex-col relative">
                  <div className="p-2 border-b flex items-center justify-between bg-secondary/30">
                     <p className="text-sm font-semibold ml-2">kód.py</p>
-                     <Button onClick={handleRunCode} size="sm" disabled={!isPyScriptReady || isRunning}>
+                     <Button onClick={handleRunCode} size="sm" disabled={!isPyScriptReady}>
                         <Play className="mr-2 h-4 w-4" />
-                        {!isPyScriptReady ? 'PyScript töltése...' : (isRunning ? 'Fut...' : 'Futtatás')}
+                        {!isPyScriptReady ? 'PyScript töltése...' : 'Futtatás'}
                     </Button>
                  </div>
                  <div className="code-editor flex-grow">
