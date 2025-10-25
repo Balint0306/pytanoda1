@@ -18,7 +18,7 @@ declare global {
             'py-terminal': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
             'py-script': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
                 src?: string;
-                'output-id'?: string;
+                "output-id"?: string;
             };
         }
     }
@@ -42,24 +42,28 @@ export function PygameRunner({
     const { toast } = useToast();
     const [code, setCode] = React.useState(lesson.content.find(c => c.type === 'code')?.code || '');
     const [isRunning, setIsRunning] = React.useState(false);
+    const gameContainerId = `game-container-${lesson.id}`;
+    const terminalId = `terminal-output-${lesson.id}`;
+
 
     const handleRunCode = () => {
         setIsRunning(true);
-        // We just need to replace the content of the py-script tag
-        // The pyscript runner will pick up the changes and run the code
         const pyScriptTag = document.getElementById('pygame-script-tag');
         if (pyScriptTag) {
-            pyScriptTag.innerHTML = code;
+            // This is a bit of a hack, but it's the most reliable way to tell pyscript
+            // where to render the pygame display. We inject the target into the set_mode call.
+            const modifiedCode = code.replace(
+                /pygame\.display\.set_mode\((.*?)\)/,
+                `pygame.display.set_mode($1, target="${gameContainerId}")`
+            );
+            pyScriptTag.innerHTML = modifiedCode;
         }
 
-        // For now, let's just assume the code runs successfully and mark as complete
-        // In a real scenario, we might want to capture output or errors from pyscript
         if (!isCompleted) {
             onComplete();
         }
     };
     
-    // A simple effect to show a toast when the lesson is completed
     React.useEffect(() => {
         if(isCompleted) {
             toast({
@@ -68,6 +72,12 @@ export function PygameRunner({
             });
         }
     }, [isCompleted, toast]);
+
+    React.useEffect(() => {
+        // When the lesson changes, reset the code and running state
+        setCode(lesson.content.find(c => c.type === 'code')?.code || '');
+        setIsRunning(false);
+    }, [lesson]);
 
   return (
     <div className="grid md:grid-cols-2 h-full">
@@ -105,8 +115,8 @@ export function PygameRunner({
                         className="h-full"
                     />
                  </div>
-                 <py-script id="pygame-script-tag" output-id="pygame-output">
-                    {/* Initial code is empty, will be populated on run */}
+                 <py-script id="pygame-script-tag" output-id={terminalId}>
+                    {/* This will be populated with the modified code on run */}
                  </py-script>
             </div>
             
@@ -116,14 +126,16 @@ export function PygameRunner({
                     <p className="text-sm font-semibold ml-2">Kimenet</p>
                     <div className={cn("w-3 h-3 rounded-full", isRunning ? 'bg-green-500 animate-pulse' : 'bg-gray-500')}></div>
                 </div>
-                 <div id="pygame-output" className="w-full h-full">
-                    <py-terminal></py-terminal>
+                 <div id={gameContainerId} className="w-full h-full relative">
                     {!isRunning && (
-                         <div className="flex flex-col items-center justify-center h-full text-gray-400">
+                         <div className="absolute inset-0 flex flex-col items-center justify-center h-full text-gray-400 bg-black z-10">
                             <Play className="w-16 h-16 mb-4" />
                             <p>Nyomd meg a 'Futtatás' gombot a játék indításához.</p>
                         </div>
                     )}
+                     <div id={terminalId} className="absolute bottom-0 left-0 w-full text-xs text-white p-2 bg-black/50 z-20 pointer-events-none">
+                        <py-terminal></py-terminal>
+                     </div>
                  </div>
             </div>
              <div className="p-4 border-t bg-secondary/30 flex justify-end">
