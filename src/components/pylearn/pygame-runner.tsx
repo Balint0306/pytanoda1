@@ -2,7 +2,7 @@
 
 import type { Lesson } from "@/lib/courses";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Play, Check, AlertTriangle } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import Editor from "react-simple-code-editor";
 import { highlight, languages } from 'prismjs/components/prism-core';
 import 'prismjs/themes/prism-tomorrow.css';
@@ -42,22 +42,24 @@ export function PygameRunner({
     const { toast } = useToast();
     const [code, setCode] = React.useState(lesson.content.find(c => c.type === 'code')?.code || '');
     const [isRunning, setIsRunning] = React.useState(false);
-    const gameContainerId = `game-container-${lesson.id}`;
-    const terminalId = `terminal-output-${lesson.id}`;
+    const [scriptContent, setScriptContent] = React.useState('');
 
+    // Generate unique IDs based on lesson ID to prevent conflicts
+    const gameContainerId = `game-container-${lesson.id}`;
+    const terminalId = `terminal-${lesson.id}`;
+    const scriptId = `script-tag-${lesson.id}`;
 
     const handleRunCode = () => {
         setIsRunning(true);
-        const pyScriptTag = document.getElementById('pygame-script-tag');
-        if (pyScriptTag) {
-            // This is a bit of a hack, but it's the most reliable way to tell pyscript
-            // where to render the pygame display. We inject the target into the set_mode call.
-            const modifiedCode = code.replace(
-                /pygame\.display\.set_mode\((.*?)\)/,
-                `pygame.display.set_mode($1, target="${gameContainerId}")`
-            );
-            pyScriptTag.innerHTML = modifiedCode;
-        }
+
+        // This is a bit of a hack, but it's the most reliable way to tell pyscript
+        // where to render the pygame display. We inject the target into the set_mode call.
+        const modifiedCode = code.replace(
+            /pygame\.display\.set_mode\((.*?)\)/,
+            `pygame.display.set_mode($1, target="${gameContainerId}")`
+        );
+        
+        setScriptContent(modifiedCode);
 
         if (!isCompleted) {
             onComplete();
@@ -65,18 +67,19 @@ export function PygameRunner({
     };
     
     React.useEffect(() => {
-        if(isCompleted) {
+        if(isCompleted && isRunning) {
             toast({
                 title: "Lecke teljesítve!",
                 description: "Sikeresen futtattad a kódot. Mehetsz a következőre!",
             });
         }
-    }, [isCompleted, toast]);
+    }, [isCompleted, isRunning, toast]);
 
     React.useEffect(() => {
         // When the lesson changes, reset the code and running state
         setCode(lesson.content.find(c => c.type === 'code')?.code || '');
         setIsRunning(false);
+        setScriptContent(''); // Clear the script content
     }, [lesson]);
 
   return (
@@ -115,9 +118,12 @@ export function PygameRunner({
                         className="h-full"
                     />
                  </div>
-                 <py-script id="pygame-script-tag" output-id={terminalId}>
-                    {/* This will be populated with the modified code on run */}
-                 </py-script>
+                 {/* This script tag will be populated with the modified code on run */}
+                 {scriptContent && (
+                    <py-script key={scriptId} output-id={terminalId}>
+                        {scriptContent}
+                    </py-script>
+                 )}
             </div>
             
             {/* Game Output */}
