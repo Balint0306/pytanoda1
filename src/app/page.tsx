@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { pythonCourse, type Module, type Lesson } from '@/lib/courses';
+import { allCourses, type Course, type Module, type Lesson } from '@/lib/courses';
 import {
   Sidebar,
   SidebarContent,
@@ -37,6 +37,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, setDoc } from 'firebase/firestore';
 import { UserProgress } from './dashboard/page';
 import { Slider } from '@/components/ui/slider';
+import { CourseSelector } from '@/components/pylearn/course-selector';
 
 type ActiveItem = {
   type: 'lesson' | 'quiz';
@@ -46,7 +47,8 @@ type ActiveItem = {
 
 export default function Home() {
   const { toast } = useToast();
-  const [course, setCourse] = React.useState<Module[]>(pythonCourse);
+  const [courses, setCourses] = React.useState<Course[]>(allCourses);
+  const [selectedCourse, setSelectedCourse] = React.useState<Course | null>(null);
   const [activeItem, setActiveItem] = React.useState<ActiveItem | null>(null);
   const [completedLessons, setCompletedLessons] = React.useState<Set<string>>(new Set());
   const [completedQuizzes, setCompletedQuizzes] = React.useState<Set<string>>(new Set());
@@ -56,9 +58,9 @@ export default function Home() {
   const firestore = useFirestore();
 
   const progressQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return query(collection(firestore, 'users', user.uid, 'progress'));
-  }, [user, firestore]);
+    if (!user || !selectedCourse) return null;
+    return query(collection(firestore, 'users', user.uid, 'progress', selectedCourse.id, 'modules'));
+  }, [user, firestore, selectedCourse]);
 
   const { data: progressData } = useCollection<UserProgress>(progressQuery);
 
@@ -100,19 +102,16 @@ export default function Home() {
   }, [activeItem]);
   
   const updateProgress = React.useCallback(async (moduleId: string, updates: Partial<UserProgress>) => {
-    if (!user) return;
-    const progressRef = doc(firestore, 'users', user.uid, 'progress', moduleId);
+    if (!user || !selectedCourse) return;
+    const progressRef = doc(firestore, 'users', user.uid, 'progress', selectedCourse.id, 'modules', moduleId);
     
-    // Get the existing progress from the data fetched by the hook
     const existingProgress = progressData?.find(p => p.id === moduleId);
 
-    // Merge the new updates with the existing data to avoid overwriting
     const newProgress: Partial<UserProgress> = {
         ...existingProgress,
         ...updates
     };
 
-    // Ensure completedLessons is an array and merged correctly
     if (updates.completedLessons) {
         const combinedLessons = new Set([
             ...(existingProgress?.completedLessons || []),
@@ -122,7 +121,7 @@ export default function Home() {
     }
     
     await setDoc(progressRef, newProgress, { merge: true });
-  }, [user, firestore, progressData]);
+  }, [user, firestore, progressData, selectedCourse]);
 
   React.useEffect(() => {
     if (activeItem && user) {
@@ -138,28 +137,28 @@ export default function Home() {
   };
 
   const handleCompleteLesson = (lessonId: string) => {
-    if (completedLessons.has(lessonId) || !user || !activeItem) return;
+    if (completedLessons.has(lessonId) || !user || !activeItem || !selectedCourse) return;
 
     const newCompleted = new Set(completedLessons);
     newCompleted.add(lessonId);
     setCompletedLessons(newCompleted);
     
     updateProgress(activeItem.moduleId, {
-        completedLessons: Array.from(newCompleted).filter(id => course.find(m => m.id === activeItem.moduleId)?.lessons.some(l => l.id === id))
+        completedLessons: Array.from(newCompleted).filter(id => selectedCourse.modules.find(m => m.id === activeItem.moduleId)?.lessons.some(l => l.id === id))
     });
   };
 
   const handleNextLesson = () => {
-    if (!activeItem || activeItem.type !== 'lesson') return;
+    if (!activeItem || activeItem.type !== 'lesson' || !selectedCourse) return;
 
     if (!completedLessons.has(activeItem.itemId)) {
       return;
     }
 
-    const currentModuleIndex = course.findIndex(m => m.id === activeItem.moduleId);
+    const currentModuleIndex = selectedCourse.modules.findIndex(m => m.id === activeItem.moduleId);
     if (currentModuleIndex === -1) return;
 
-    const currentModule = course[currentModuleIndex];
+    const currentModule = selectedCourse.modules[currentModuleIndex];
     const currentLessonIndex = currentModule.lessons.findIndex(l => l.id === activeItem.itemId);
 
     if (currentLessonIndex < currentModule.lessons.length - 1) {
@@ -171,6 +170,7 @@ export default function Home() {
   };
 
   const handleQuizComplete = (quizId: string, score: number) => {
+    if (!selectedCourse) return;
     const newQuizScores = { ...quizScores, [quizId]: score };
     setQuizScores(newQuizScores);
 
@@ -185,9 +185,9 @@ export default function Home() {
         });
       }
 
-      const currentModuleIndex = course.findIndex(m => m.id === quizId);
-      if (currentModuleIndex > -1 && currentModuleIndex < course.length - 1) {
-        const nextModule = course[currentModuleIndex + 1];
+      const currentModuleIndex = selectedCourse.modules.findIndex(m => m.id === quizId);
+      if (currentModuleIndex > -1 && currentModuleIndex < selectedCourse.modules.length - 1) {
+        const nextModule = selectedCourse.modules[currentModuleIndex + 1];
         if (nextModule && nextModule.lessons.length > 0) {
           handleSelectItem('lesson', nextModule.id, nextModule.lessons[0].id);
         }
@@ -204,8 +204,8 @@ export default function Home() {
     lesson: Lesson | undefined;
     quiz: Module['quiz'] | undefined;
   } => {
-    if (!activeItem) return { module: undefined, lesson: undefined, quiz: undefined };
-    const module = course.find((m) => m.id === activeItem.moduleId);
+    if (!activeItem || !selectedCourse) return { module: undefined, lesson: undefined, quiz: undefined };
+    const module = selectedCourse.modules.find((m) => m.id === activeItem.moduleId);
     if (!module) return { module: undefined, lesson: undefined, quiz: undefined };
 
     if (activeItem.type === 'lesson') {
@@ -218,7 +218,22 @@ export default function Home() {
     return { module: undefined, lesson: undefined, quiz: undefined };
   };
 
+  if (!selectedCourse) {
+      return <CourseSelector courses={courses} onSelectCourse={setSelectedCourse} />;
+  }
+
+
   const { module, lesson, quiz } = getActiveContent();
+
+  const handleModuleGenerated = (newModule: Module) => {
+      const updatedCourse = {
+          ...selectedCourse,
+          modules: [...selectedCourse.modules, newModule]
+      };
+      setSelectedCourse(updatedCourse);
+      // Also update the main courses array
+      setCourses(courses.map(c => c.id === updatedCourse.id ? updatedCourse : c));
+  }
 
   const renderContent = () => {
     if (!activeItem || !module) {
@@ -226,10 +241,10 @@ export default function Home() {
         <div className="flex flex-col items-center justify-center h-full text-center p-8 bg-background">
           <PyLearnLogo className="w-24 h-24 mb-6 text-primary" />
           <h1 className="font-headline text-4xl font-bold text-foreground mb-2">
-            Üdvözlünk a PyTanodában!
+            Üdvözlünk a {selectedCourse.title} kurzuson!
           </h1>
           <p className="text-muted-foreground max-w-md text-lg">
-            Kezdd meg interaktív utazásodat a Python programozás világában! Válassz egy leckét a bal oldali menüből, vagy generálj egy teljesen új tananyagot az AI segítségével!
+            Kezdd meg interaktív utazásodat! Válassz egy leckét a bal oldali menüből, vagy generálj egy teljesen új tananyagot az AI segítségével!
           </p>
         </div>
       );
@@ -287,11 +302,12 @@ export default function Home() {
         </SidebarHeader>
         <SidebarContent>
           <CourseSidebar
-            course={course}
+            course={selectedCourse}
             activeItem={activeItem}
             completedLessons={completedLessons}
             completedQuizzes={completedQuizzes}
             onSelectItem={handleSelectItem}
+            onBackToCourses={() => setSelectedCourse(null)}
           />
         </SidebarContent>
       </Sidebar>
@@ -300,7 +316,7 @@ export default function Home() {
           <SidebarTrigger />
           <div className="flex items-center gap-4">
             <ModuleGeneratorDialog 
-              onModuleGenerated={(newModule) => setCourse(prev => [...prev, newModule])}
+              onModuleGenerated={handleModuleGenerated}
             />
             {user ? (
                  <Button asChild variant="outline">

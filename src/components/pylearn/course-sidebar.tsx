@@ -7,21 +7,16 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import {
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import {
   Book,
   CheckCircle2,
   ChevronRight,
-  Circle,
   HelpCircle,
+  ArrowLeft
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "../ui/button";
 
 type ActiveItem = {
   type: "lesson" | "quiz";
@@ -35,6 +30,7 @@ interface CourseSidebarProps {
   completedLessons: Set<string>;
   completedQuizzes: Set<string>;
   onSelectItem: (type: "lesson" | "quiz", moduleId: string, itemId: string) => void;
+  onBackToCourses: () => void;
 }
 
 export function CourseSidebar({
@@ -43,12 +39,13 @@ export function CourseSidebar({
   completedLessons,
   completedQuizzes,
   onSelectItem,
+  onBackToCourses,
 }: CourseSidebarProps) {
-  const totalLessons = course.reduce(
+  const totalLessons = course.modules.reduce(
     (sum, module) => sum + module.lessons.length,
     0
   );
-  const totalQuizzes = course.length;
+  const totalQuizzes = course.modules.length;
   const totalCompletableItems = totalLessons + totalQuizzes;
   const completedItems = completedLessons.size + completedQuizzes.size;
   const progress =
@@ -58,15 +55,20 @@ export function CourseSidebar({
 
   const defaultOpenModule = activeItem
     ? `module-${activeItem.moduleId}`
-    : `module-${course[0]?.id}`;
+    : `module-${course.modules[0]?.id}`;
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4">
-        <label className="text-sm font-medium text-muted-foreground">
+       <div className="p-4 border-b">
+         <Button variant="ghost" onClick={onBackToCourses} className="mb-4 w-full justify-start">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Vissza a kurzusokhoz
+        </Button>
+        <h3 className="font-bold text-lg px-2">{course.title}</h3>
+        <label className="text-sm font-medium text-muted-foreground px-2">
           Haladás a kurzussal
         </label>
-        <div className="flex items-center gap-2 mt-1">
+        <div className="flex items-center gap-2 mt-1 px-2">
           <Progress value={progress} className="h-2" />
           <span className="text-xs font-semibold">{Math.round(progress)}%</span>
         </div>
@@ -77,7 +79,7 @@ export function CourseSidebar({
         className="w-full px-2"
         defaultValue={defaultOpenModule}
       >
-        {course.map((module) => {
+        {course.modules.map((module) => {
           const isModuleActive = activeItem?.moduleId === module.id;
           return (
             <AccordionItem key={module.id} value={`module-${module.id}`}>

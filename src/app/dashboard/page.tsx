@@ -13,12 +13,11 @@ import { ArrowRight, BookOpen, CheckCircle2, HelpCircle, Star, Trophy } from 'lu
 import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import { collection, query } from 'firebase/firestore';
-import { pythonCourse } from '@/lib/courses';
+import { pythonBasicsCourse } from '@/lib/python-basics'; // Assuming this is your main course
 import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
 
 export type UserProgress = {
-    id: string;
+    id: string; // Module ID
     moduleId: string;
     completedLessons: string[];
     completedQuizzes: string[];
@@ -34,10 +33,13 @@ function ProgressCard() {
     const { user, initialising } = useUser();
     const firestore = useFirestore();
 
+    // TODO: This progress card only shows progress for the basic python course.
+    // This should be updated to show progress for all courses.
     const progressQuery = useMemoFirebase(() => {
         if (!user) return null;
-        return query(collection(firestore, 'users', user.uid, 'progress'));
+        return query(collection(firestore, 'users', user.uid, 'progress', 'python-basics', 'modules'));
     }, [user, firestore]);
+
     const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
 
     if (isLoading || initialising) {
@@ -48,8 +50,8 @@ function ProgressCard() {
         )
     }
 
-    const totalLessons = pythonCourse.reduce((acc, mod) => acc + mod.lessons.length, 0);
-    const totalQuizzes = pythonCourse.length;
+    const totalLessons = pythonBasicsCourse.modules.reduce((acc, mod) => acc + mod.lessons.length, 0);
+    const totalQuizzes = pythonBasicsCourse.modules.length;
     const totalCompletableItems = totalLessons + totalQuizzes;
 
     const completedLessonsCount = progressData?.reduce((acc, prog) => acc + (prog.completedLessons?.length || 0), 0) || 0;
@@ -63,7 +65,7 @@ function ProgressCard() {
         <div className="flex flex-col h-full">
             <CardHeader>
                 <CardTitle>Haladásom</CardTitle>
-                <CardDescription>A teljes kurzus {Math.round(overallProgress)}%-át végezted el.</CardDescription>
+                <CardDescription>A(z) {pythonBasicsCourse.title} kurzus {Math.round(overallProgress)}%-át végezted el.</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
                 <Progress value={overallProgress} className="h-2 mb-6" />
@@ -98,7 +100,7 @@ function BadgesCard() {
 
     const progressQuery = useMemoFirebase(() => {
         if (!user) return null;
-        return query(collection(firestore, 'users', user.uid, 'progress'));
+        return query(collection(firestore, 'users', user.uid, 'progress', 'python-basics', 'modules'));
     }, [user, firestore]);
     const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
 
@@ -111,7 +113,7 @@ function BadgesCard() {
                 completedModules.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                         {completedModules.map(p => {
-                            const module = pythonCourse.find(m => m.id === p.moduleId);
+                            const module = pythonBasicsCourse.modules.find(m => m.id === p.moduleId);
                             return (
                                 <div key={p.id} className="flex flex-col items-center text-center p-2 bg-secondary rounded-lg w-20" title={module?.title || 'Jelvény'}>
                                     <Star className="w-8 h-8 text-amber-500 fill-amber-400" />
@@ -179,12 +181,12 @@ export default function DashboardPage() {
               <div className="p-8 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-primary/10 to-transparent">
                    <CardTitle className="flex items-center gap-2 text-2xl font-headline">
                       <BookOpen className="w-7 h-7 text-primary" />
-                      Python Kurzus
+                      Kurzusok
                   </CardTitle>
-                  <CardDescription className="mt-2 mb-6">Folytasd a Python programozás alapjainak elsajátítását az interaktív kurzusunkkal.</CardDescription>
+                  <CardDescription className="mt-2 mb-6">Folytasd a Python programozás alapjainak elsajátítását az interaktív kurzusainkkal.</CardDescription>
                   <Button asChild size="lg" className="self-start">
                       <Link href="/">
-                          Kurzus folytatása <ArrowRight className="ml-2 h-4 w-4" />
+                          Kurzusok megtekintése <ArrowRight className="ml-2 h-4 w-4" />
                       </Link>
                   </Button>
               </div>
