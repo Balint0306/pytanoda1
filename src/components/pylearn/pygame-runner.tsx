@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { Lesson } from "@/lib/courses";
@@ -16,9 +15,10 @@ import { cn } from "@/lib/utils";
 declare global {
     namespace JSX {
         interface IntrinsicElements {
+            'py-terminal': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
             'py-script': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
                 src?: string;
-                output?: string;
+                'output-id'?: string;
             };
         }
     }
@@ -105,7 +105,7 @@ export function PygameRunner({
                         className="h-full"
                     />
                  </div>
-                 <py-script id="pygame-script-tag" output="pygame-output">
+                 <py-script id="pygame-script-tag" output-id="pygame-output">
                     {/* Initial code is empty, will be populated on run */}
                  </py-script>
             </div>
@@ -117,6 +117,7 @@ export function PygameRunner({
                     <div className={cn("w-3 h-3 rounded-full", isRunning ? 'bg-green-500 animate-pulse' : 'bg-gray-500')}></div>
                 </div>
                  <div id="pygame-output" className="w-full h-full">
+                    <py-terminal></py-terminal>
                     {!isRunning && (
                          <div className="flex flex-col items-center justify-center h-full text-gray-400">
                             <Play className="w-16 h-16 mb-4" />
