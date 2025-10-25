@@ -1083,7 +1083,7 @@ for i in range(10, -1, -2):
                 { id: "opt1", text: "Egy szuper-gyors metódus létrehozására." },
                 { id: "opt2", text: "Egy metódus felülírására." },
                 { id: "opt3", text: "A szülőosztály metódusainak és konstruktorának elérésére." },
-                { id: "opt44", text: "A program leállítására." },
+                { id: "opt4", text: "A program leállítására." },
             ],
             correctOptionId: "opt3",
             explanation: "A `super()` kulcsfontosságú az öröklődésben, mert lehetővé teszi, hogy a leszármazott osztályból hivatkozzunk és meghívjuk a szülőosztály implementációit."
@@ -1149,7 +1149,7 @@ for i in range(10, -1, -2):
                 },
                 {
                     type: "paragraph",
-text: "`filter(függvény, lista)`: visszaad egy filter objektumot a `lista` azon elemeivel, amelyekre a `függvény` igazat ad vissza."
+                    text: "`filter(függvény, lista)`: visszaad egy filter objektumot a `lista` azon elemeivel, amelyekre a `függvény` igazat ad vissza."
                 },
                 {
                     type: "code",
@@ -1266,5 +1266,90 @@ text: "`filter(függvény, lista)`: visszaad egy filter objektumot a `lista` azo
             explanation: "A `yield` kulcsszó használatával a függvény generátorrá válik, ami értékeket ad vissza anélkül, hogy a teljes futását befejezné."
         }
     ]
-  }
+  },
+];
+
+
+export const gameCourse: Course = [
+    {
+        id: "game-module-1",
+        title: "1. Pygame Alapok",
+        description: "Ismerkedj meg a Pygame könyvtárral, és hozd létre az első játékablakodat.",
+        lessons: [
+            {
+                id: "game-lesson-1-1",
+                title: "Mi az a Pygame?",
+                content: [
+                    {
+                        type: "paragraph",
+                        text: "A **Pygame** egy ingyenes, nyílt forráskódú Python programozási nyelvhez készült könyvtár, amelyet kifejezetten videojátékok készítésére terveztek. Egyszerű és intuitív funkciókat biztosít grafikák, hangok és felhasználói interakciók kezelésére, így tökéletes választás kezdőknek, akik szeretnének belevágni a játékfejlesztés világába."
+                    },
+                    {
+                        type: "paragraph",
+                        text: "Mielőtt bármit is csinálnánk, telepítenünk kell a Pygame könyvtárat. Ezt a `pygame-ce` (Pygame Community Edition) csomag telepítésével tehetjük meg. Ez a projekt már tartalmazza ezt a függőséget, így neked ezzel nincs teendőd."
+                    },
+                    {
+                        type: "paragraph",
+                        text: "Most pedig nézzük, hogyan lehet létrehozni egy alapvető Pygame programot, ami létrehoz egy ablakot és futtat egy egyszerű játékciklust. A játékciklus a játék motorja, ami folyamatosan fut, és frissíti a képernyőt, kezeli az eseményeket és a játék logikáját."
+                    },
+                    {
+                        type: "code",
+                        code: `import pygame\n\n# 1. Pygame inicializálása (előkészíti a Pygame modulokat a használatra)\npygame.init()\n\n# 2. Ablak méreteinek beállítása\nWIDTH, HEIGHT = 800, 600\nWIN = pygame.display.set_mode((WIDTH, HEIGHT))\n\n# 3. Ablak címének beállítása\npygame.display.set_caption("Első Pygame Játékom")\n\n# 4. A fő játékciklus\nfut = True\nwhile fut:\n    # Események kezelése (pl. kilépés)\n    for event in pygame.event.get():\n        # Ha a felhasználó rákattint az ablak bezárása gombra\n        if event.type == pygame.QUIT:\n            fut = False\n\n    # 5. Képernyő frissítése (a változások megjelenítése)\n    pygame.display.update()\n\n# 6. Kilépés a Pygame-ből\npygame.quit()`
+                    },
+                    {
+                        type: "paragraph",
+                        text: "Ez a kód létrehoz egy 800x600 pixeles fekete ablakot 'Első Pygame Játékom' címmel. Az ablak addig marad nyitva, amíg a felhasználó be nem zárja."
+                    }
+                ]
+            },
+            {
+                id: "game-lesson-1-2",
+                title: "A Játékciklus és FPS",
+                content: [
+                    {
+                        type: "paragraph",
+                        text: "A játékciklus (game loop) minden játék alapja. Ez egy végtelen ciklus, ami addig fut, amíg a játékos ki nem lép. Minden egyes lefutása során a ciklus három fő dolgot csinál:\n\n1.  **Eseménykezelés:** Figyeli a felhasználói interakciókat, mint a billentyűlenyomások, egérkattintások, vagy az ablak bezárása.\n2.  **Játéklogika frissítése:** Frissíti a játék állapotát, például mozgatja a karaktereket, ellenőrzi az ütközéseket stb.\n3.  **Rajzolás/Renderelés:** Újrarajzolja a képernyőt a frissített játékállapot alapján."
+                    },
+                    {
+                        type: "paragraph",
+                        text: "Az **FPS (Frames Per Second)**, azaz a másodpercenkénti képkockák száma, meghatározza, hogy a játékciklus milyen gyorsan fusson. Egy magasabb FPS érték simább mozgást eredményez. A Pygame `pygame.time.Clock()` objektusát használhatjuk az FPS szabályozására."
+                    },
+                    {
+                        type: "code",
+                        code: `import pygame\n\npygame.init()\n\nWIDTH, HEIGHT = 800, 600\nWIN = pygame.display.set_mode((WIDTH, HEIGHT))\npygame.display.set_caption("Játékciklus és FPS")\n\n# Színek definiálása RGB formátumban\nFEHER = (255, 255, 255)\n\n# Óra objektum létrehozása az FPS szabályozásához\nclock = pygame.time.Clock()\nFPS = 60\n\nfut = True\nwhile fut:\n    # A ciklus maximum 60-szor fog lefutni másodpercenként\n    clock.tick(FPS)\n\n    for event in pygame.event.get():\n        if event.type == pygame.QUIT:\n            fut = False\n\n    # Játéklogika itt frissülne (most még üres)\n\n    # Rajzolás\n    WIN.fill(FEHER) # Háttér színezése fehérre\n    pygame.display.update()\n\npygame.quit()`
+                    },
+                    {
+                        type: "paragraph",
+                        text: "Ebben a példában a `clock.tick(FPS)` biztosítja, hogy a `while` ciklusunk másodpercenként legfeljebb 60-szor fusson le. A `WIN.fill(FEHER)` pedig minden képkockában fehérre festi a képernyőt, mielőtt a `pygame.display.update()` megjelenítené a változásokat."
+                    }
+                ]
+            }
+        ],
+        quiz: [
+            {
+                id: "game-q-1-1",
+                text: "Melyik Pygame függvényt kell meghívni a program legelején, hogy a modulok használatra készek legyenek?",
+                options: [
+                    { id: "opt1", text: "pygame.start()" },
+                    { id: "opt2", text: "pygame.begin()" },
+                    { id: "opt3", text: "pygame.init()" },
+                    { id: "opt4", text: "pygame.setup()" }
+                ],
+                correctOptionId: "opt3",
+                explanation: "A `pygame.init()` függvény inicializálja az összes importált Pygame modult. Ezt mindig meg kell hívni a Pygame funkciók használata előtt."
+            },
+            {
+                id: "game-q-1-2",
+                text: "Mire szolgál a `pygame.time.Clock()` objektus a Pygame-ben?",
+                options: [
+                    { id: "opt1", text: "A pontos idő megjelenítésére a képernyőn." },
+                    { id: "opt2", text: "A játék sebességének és az FPS-nek a szabályozására." },
+                    { id: "opt3", text: "Időzített események létrehozására." },
+                    { id: "opt4", text: "A játék futási idejének mérésére." }
+                ],
+                correctOptionId: "opt2",
+                explanation: "A `pygame.time.Clock()` és annak `tick()` metódusa segít korlátozni a játékciklus sebességét, így biztosítva a konzisztens képkockasebességet (FPS) különböző gépeken."
+            }
+        ]
+    }
 ];
