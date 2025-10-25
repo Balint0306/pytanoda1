@@ -22,7 +22,6 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc, query, setDoc } from 'firebase/firestore';
 import { UserProgress } from '../dashboard/page';
 import { PygameRunner } from '@/components/pylearn/pygame-runner';
-import Head from 'next/head';
 
 type ActiveItem = {
   type: 'lesson' | 'quiz';
@@ -262,11 +261,6 @@ export default function GameCoursePage() {
   };
 
   return (
-    <>
-    <Head>
-        <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css" />
-        <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js" async></script>
-    </Head>
     <SidebarProvider>
       <Sidebar side="left" variant="sidebar" collapsible="icon">
         <SidebarHeader>
@@ -308,6 +302,5 @@ export default function GameCoursePage() {
       </SidebarInset>
       <ChatAssistant lesson={lesson} />
     </SidebarProvider>
-    </>
   );
 }
