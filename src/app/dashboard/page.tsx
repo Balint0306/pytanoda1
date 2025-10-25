@@ -183,11 +183,17 @@ export default function DashboardPage() {
             <p className="text-muted-foreground mt-2">Folytasd a tanulást ott, ahol abbahagytad, és kövesd nyomon a haladásodat.</p>
         </div>
         
-        <div className="grid md:grid-cols-2 gap-8">
-            {allCourses.map(course => (
-                <CourseProgressCard key={course.id} course={course} userProgress={userProgress} />
-            ))}
-        </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>Kurzusaim</CardTitle>
+                <CardDescription>Itt láthatod az egyes kurzusokban elért haladásodat.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid md:grid-cols-2 gap-6">
+                {allCourses.map(course => (
+                    <CourseProgressCard key={course.id} course={course} userProgress={userProgress} />
+                ))}
+            </CardContent>
+        </Card>
 
         <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
