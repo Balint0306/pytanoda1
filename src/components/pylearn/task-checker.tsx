@@ -10,9 +10,9 @@ import { type TaskCheckResult } from "@/lib/types";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { cn } from "@/lib/utils";
 import Editor from "react-simple-code-editor";
-import { highlight, languages } from 'prismjs/components/prism-core';
+import { highlight, languages } from "prismjs/components/prism-core";
 import 'prismjs/themes/prism-tomorrow.css';
-import 'prismjs/components/prism-python.min.js';
+import 'prismjs/components/prism-python';
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useUser } from "@/firebase/auth/use-user";
@@ -131,8 +131,10 @@ export function TaskChecker({ task, onTaskCorrect }: TaskCheckerProps) {
                     <Alert variant={result.isCorrect ? "default" : "destructive"} className={cn(result.isCorrect ? "bg-green-500/10 border-green-500" : "bg-red-500/10 border-red-500")}>
                         {result.isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
                         <AlertTitle>{result.isCorrect ? "Helyes megoldás!" : "Nem tökéletes"}</AlertTitle>
-                        <AlertDescription>
-                            {result.feedback}
+                        <AlertDescription asChild>
+                           <div className="prose prose-sm dark:prose-invert">
+                             <ReactMarkdown remarkPlugins={[remarkGfm]}>{result.feedback}</ReactMarkdown>
+                           </div>
                         </AlertDescription>
                     </Alert>
                 </div>
