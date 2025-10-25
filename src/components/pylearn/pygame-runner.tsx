@@ -37,12 +37,13 @@ export function PygameRunner({
         const handlePyReady = () => {
             setIsPyScriptReady(true);
         };
+
         // Check if pyscript is already ready when the component mounts
         if (window.pyscript?.interpreter) {
              handlePyReady();
         } else {
             // Otherwise, add an event listener
-            window.addEventListener('py:ready', handlePyReady);
+            window.addEventListener('py:ready', handlePyReady, { once: true });
         }
         
         return () => window.removeEventListener('py:ready', handlePyReady);
@@ -54,6 +55,7 @@ export function PygameRunner({
             terminalRef.current.innerHTML = '';
         }
         
+        // This is a more robust way to ensure the display is set to the correct target
         const modifiedCode = code.replace(
             /pygame\.display\.set_mode\((.*?)\)/g,
             `pygame.display.set_mode($1, target="${gameContainerId}")`
