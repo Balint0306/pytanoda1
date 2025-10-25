@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, HelpCircle, Star, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Gamepad2, HelpCircle, Star, Trophy } from 'lucide-react';
 import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import { collection, query } from 'firebase/firestore';
@@ -174,23 +174,44 @@ export default function DashboardPage() {
             <p className="text-muted-foreground mt-2">Folytasd a tanulást ott, ahol abbahagytad, és kövesd nyomon a haladásodat.</p>
         </div>
         
-        <Card className="grid md:grid-cols-2 overflow-hidden">
-            <div className="p-8 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-primary/10 to-transparent">
-                 <CardTitle className="flex items-center gap-2 text-2xl font-headline">
-                    <BookOpen className="w-7 h-7 text-primary" />
-                    Python Kurzus
-                </CardTitle>
-                <CardDescription className="mt-2 mb-6">Folytasd a Python programozás alapjainak elsajátítását az interaktív kurzusunkkal.</CardDescription>
-                <Button asChild size="lg" className="self-start">
-                    <Link href="/">
-                        Kurzus folytatása <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                </Button>
-            </div>
-            <div className="flex flex-col border-t md:border-t-0 md:border-l">
-                <ProgressCard />
-            </div>
-        </Card>
+        <div className="grid gap-8">
+          <Card className="grid md:grid-cols-2 overflow-hidden">
+              <div className="p-8 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-primary/10 to-transparent">
+                   <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                      <BookOpen className="w-7 h-7 text-primary" />
+                      Python Kurzus
+                  </CardTitle>
+                  <CardDescription className="mt-2 mb-6">Folytasd a Python programozás alapjainak elsajátítását az interaktív kurzusunkkal.</CardDescription>
+                  <Button asChild size="lg" className="self-start">
+                      <Link href="/">
+                          Kurzus folytatása <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                  </Button>
+              </div>
+              <div className="flex flex-col border-t md:border-t-0 md:border-l">
+                  <ProgressCard />
+              </div>
+          </Card>
+
+          <Card className="grid md:grid-cols-2 overflow-hidden">
+              <div className="p-8 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-accent/10 to-transparent">
+                   <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                      <Gamepad2 className="w-7 h-7 text-accent" />
+                      Python Játék Kurzus
+                  </CardTitle>
+                  <CardDescription className="mt-2 mb-6">Tanuld meg, hogyan készíthetsz egyszerű játékokat Python segítségével. Hamarosan!</CardDescription>
+                  <Button asChild size="lg" className="self-start" variant="accent">
+                      <Link href="/game-course">
+                          Kurzus indítása <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                  </Button>
+              </div>
+              <div className="flex items-center justify-center border-t md:border-t-0 md:border-l p-8">
+                  <p className="text-center text-muted-foreground">Ez a kurzus még fejlesztés alatt áll. <br/>Nézz vissza később!</p>
+              </div>
+          </Card>
+        </div>
+
 
         <div>
             <CodeDoctor />
