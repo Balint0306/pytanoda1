@@ -34,14 +34,15 @@ export function PygameRunner({
     const gameContainerId = `game-container-${lesson.id}`;
 
     useEffect(() => {
-        const checkPyScript = setInterval(() => {
-            if (window.pyscript) {
-                setIsPyScriptReady(true);
-                clearInterval(checkPyScript);
-            }
-        }, 100);
-
-        return () => clearInterval(checkPyScript);
+        const handlePyReady = () => {
+            setIsPyScriptReady(true);
+        };
+        window.addEventListener('py:ready', handlePyReady);
+        // If pyscript is already ready, set it immediately
+        if (window.pyscript?.interpreter) {
+             handlePyReady();
+        }
+        return () => window.removeEventListener('py:ready', handlePyReady);
     }, []);
 
     const handleRunCode = async () => {
