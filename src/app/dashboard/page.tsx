@@ -13,7 +13,7 @@ import { ArrowRight, BookOpen, CheckCircle2, HelpCircle, Star, Trophy } from 'lu
 import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import { collection, query } from 'firebase/firestore';
-import { pythonBasicsCourse } from '@/lib/python-basics'; // Assuming this is your main course
+import { allCourses } from '@/lib/courses';
 import { Progress } from '@/components/ui/progress';
 
 export type UserProgress = {
@@ -33,14 +33,21 @@ function ProgressCard() {
     const { user, initialising } = useUser();
     const firestore = useFirestore();
 
-    // TODO: This progress card only shows progress for the basic python course.
-    // This should be updated to show progress for all courses.
-    const progressQuery = useMemoFirebase(() => {
+    const progressQueryBasics = useMemoFirebase(() => {
         if (!user) return null;
         return query(collection(firestore, 'users', user.uid, 'progress', 'python-basics', 'modules'));
     }, [user, firestore]);
+    
+    const progressQueryAdvanced = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(collection(firestore, 'users', user.uid, 'progress', 'advanced-python', 'modules'));
+    }, [user, firestore]);
 
-    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
+    const { data: progressDataBasics, isLoading: isLoadingBasics } = useCollection<UserProgress>(progressQueryBasics);
+    const { data: progressDataAdvanced, isLoading: isLoadingAdvanced } = useCollection<UserProgress>(progressQueryAdvanced);
+    
+    const progressData = [...(progressDataBasics || []), ...(progressDataAdvanced || [])];
+    const isLoading = isLoadingBasics || isLoadingAdvanced;
 
     if (isLoading || initialising) {
         return (
@@ -49,9 +56,9 @@ function ProgressCard() {
              </div>
         )
     }
-
-    const totalLessons = pythonBasicsCourse.modules.reduce((acc, mod) => acc + mod.lessons.length, 0);
-    const totalQuizzes = pythonBasicsCourse.modules.length;
+    
+    const totalLessons = allCourses.reduce((courseAcc, course) => courseAcc + course.modules.reduce((moduleAcc, mod) => moduleAcc + mod.lessons.length, 0), 0);
+    const totalQuizzes = allCourses.reduce((acc, course) => acc + course.modules.length, 0);
     const totalCompletableItems = totalLessons + totalQuizzes;
 
     const completedLessonsCount = progressData?.reduce((acc, prog) => acc + (prog.completedLessons?.length || 0), 0) || 0;
@@ -59,13 +66,13 @@ function ProgressCard() {
     const completedItems = completedLessonsCount + completedQuizzesCount;
     
     const overallProgress = totalCompletableItems > 0 ? (completedItems / totalCompletableItems) * 100 : 0;
-    const highestScore = progressData ? Math.max(0, ...progressData.map(p => Object.values(p.quizScores || {})).flat()) : 0;
+    const highestScore = progressData.length > 0 ? Math.max(0, ...progressData.map(p => Object.values(p.quizScores || {})).flat()) : 0;
 
     return (
         <div className="flex flex-col h-full">
             <CardHeader>
-                <CardTitle>Haladásom</CardTitle>
-                <CardDescription>A(z) {pythonBasicsCourse.title} kurzus {Math.round(overallProgress)}%-át végezted el.</CardDescription>
+                <CardTitle>Összesített haladásom</CardTitle>
+                <CardDescription>A kurzusok {Math.round(overallProgress)}%-át végezted el.</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
                 <Progress value={overallProgress} className="h-2 mb-6" />
@@ -98,13 +105,25 @@ function BadgesCard() {
     const { user, initialising } = useUser();
     const firestore = useFirestore();
 
-    const progressQuery = useMemoFirebase(() => {
+    const progressQueryBasics = useMemoFirebase(() => {
         if (!user) return null;
         return query(collection(firestore, 'users', user.uid, 'progress', 'python-basics', 'modules'));
     }, [user, firestore]);
-    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
+    
+    const progressQueryAdvanced = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(collection(firestore, 'users', user.uid, 'progress', 'advanced-python', 'modules'));
+    }, [user, firestore]);
 
-    const completedModules = progressData?.filter(p => (p.completedQuizzes || []).includes(p.moduleId)) || [];
+    const { data: progressDataBasics, isLoading: isLoadingBasics } = useCollection<UserProgress>(progressQueryBasics);
+    const { data: progressDataAdvanced, isLoading: isLoadingAdvanced } = useCollection<UserProgress>(progressQueryAdvanced);
+
+    const isLoading = isLoadingBasics || isLoadingAdvanced;
+    const progressData = [...(progressDataBasics || []), ...(progressDataAdvanced || [])];
+
+    const completedModules = progressData.filter(p => (p.completedQuizzes || []).includes(p.moduleId)) || [];
+    
+    const allModules = allCourses.flatMap(course => course.modules);
 
     return (
          <div className="w-full">
@@ -113,7 +132,7 @@ function BadgesCard() {
                 completedModules.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                         {completedModules.map(p => {
-                            const module = pythonBasicsCourse.modules.find(m => m.id === p.moduleId);
+                            const module = allModules.find(m => m.id === p.moduleId);
                             return (
                                 <div key={p.id} className="flex flex-col items-center text-center p-2 bg-secondary rounded-lg w-20" title={module?.title || 'Jelvény'}>
                                     <Star className="w-8 h-8 text-amber-500 fill-amber-400" />
