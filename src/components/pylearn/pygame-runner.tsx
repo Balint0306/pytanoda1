@@ -37,11 +37,14 @@ export function PygameRunner({
         const handlePyReady = () => {
             setIsPyScriptReady(true);
         };
-        window.addEventListener('py:ready', handlePyReady);
-        // If pyscript is already ready, set it immediately
+        // Check if pyscript is already ready when the component mounts
         if (window.pyscript?.interpreter) {
              handlePyReady();
+        } else {
+            // Otherwise, add an event listener
+            window.addEventListener('py:ready', handlePyReady);
         }
+        
         return () => window.removeEventListener('py:ready', handlePyReady);
     }, []);
 
@@ -52,7 +55,7 @@ export function PygameRunner({
         }
         
         const modifiedCode = code.replace(
-            /pygame\.display\.set_mode\((.*?)\)/,
+            /pygame\.display\.set_mode\((.*?)\)/g,
             `pygame.display.set_mode($1, target="${gameContainerId}")`
         );
         
