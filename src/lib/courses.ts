@@ -740,7 +740,7 @@ for i in range(10, -1, -2):
                 },
                 {
                     type: "code",
-                    code: `# foprogram.py fájl tartalma\nimport seged\n\nseged.koszon("Felhasználó") # Szia, Felhasználó a saját modulomból!\n\nterulet = seged.PI * (10**2)\nprint(f"A kör területe: {terulet}")`
+                    code: `# foprogram.py fájl tartalma\nimport seged\n\nseged.koszon("Laura") # Szia, Laura a saját modulomból!\n\nterulet = seged.PI * (10**2)\nprint(f"A kör területe: {terulet}")`
                 }
             ]
         }
@@ -1353,3 +1353,5 @@ export const gameCourse: Course = [
         ]
     }
 ];
+
+    
