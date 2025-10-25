@@ -58,9 +58,9 @@ export default function Home() {
   const firestore = useFirestore();
 
   const progressQuery = useMemoFirebase(() => {
-    if (!user || !selectedCourse) return null;
-    return query(collection(firestore, 'users', user.uid, 'progress', selectedCourse.id, 'modules'));
-  }, [user, firestore, selectedCourse]);
+    if (!user) return null;
+    return query(collection(firestore, 'users', user.uid, 'progress'));
+  }, [user, firestore]);
 
   const { data: progressData } = useCollection<UserProgress>(progressQuery);
 
@@ -70,6 +70,7 @@ export default function Home() {
       const allCompletedQuizzes = new Set<string>();
       const allQuizScores: Record<string, number> = {};
       let lastActive: ActiveItem | null = null;
+      let lastViewedModuleId: string | null = null;
       
       progressData.forEach(p => {
         (p.completedLessons || []).forEach(lessonId => allCompletedLessons.add(lessonId));
@@ -78,6 +79,7 @@ export default function Home() {
             Object.assign(allQuizScores, p.quizScores);
         }
         if(p.lastViewed) {
+             lastViewedModuleId = p.moduleId;
              lastActive = {
                 type: p.lastViewed.type,
                 moduleId: p.moduleId,
@@ -89,11 +91,17 @@ export default function Home() {
       setCompletedLessons(allCompletedLessons);
       setCompletedQuizzes(allCompletedQuizzes);
       setQuizScores(allQuizScores);
+
       if(lastActive && !activeItem) {
+        // Find which course the last viewed module belongs to
+        const courseOfLastModule = allCourses.find(c => c.modules.some(m => m.id === lastViewedModuleId));
+        if (courseOfLastModule && !selectedCourse) {
+          setSelectedCourse(courseOfLastModule);
+        }
         setActiveItem(lastActive);
       }
     }
-  }, [progressData, activeItem]);
+  }, [progressData, activeItem, selectedCourse]);
 
   React.useEffect(() => {
     if (contentRef.current) {
@@ -102,12 +110,14 @@ export default function Home() {
   }, [activeItem]);
   
   const updateProgress = React.useCallback(async (moduleId: string, updates: Partial<UserProgress>) => {
-    if (!user || !selectedCourse) return;
-    const progressRef = doc(firestore, 'users', user.uid, 'progress', selectedCourse.id, 'modules', moduleId);
+    if (!user) return;
+    const progressRef = doc(firestore, 'users', user.uid, 'progress', moduleId);
     
     const existingProgress = progressData?.find(p => p.id === moduleId);
 
     const newProgress: Partial<UserProgress> = {
+        userId: user.uid,
+        moduleId: moduleId,
         ...existingProgress,
         ...updates
     };
@@ -120,8 +130,16 @@ export default function Home() {
         newProgress.completedLessons = Array.from(combinedLessons);
     }
     
+    if (updates.completedQuizzes) {
+        const combinedQuizzes = new Set([
+            ...(existingProgress?.completedQuizzes || []),
+            ...updates.completedQuizzes
+        ]);
+        newProgress.completedQuizzes = Array.from(combinedQuizzes);
+    }
+
     await setDoc(progressRef, newProgress, { merge: true });
-  }, [user, firestore, progressData, selectedCourse]);
+  }, [user, firestore, progressData]);
 
   React.useEffect(() => {
     if (activeItem && user) {
@@ -144,7 +162,7 @@ export default function Home() {
     setCompletedLessons(newCompleted);
     
     updateProgress(activeItem.moduleId, {
-        completedLessons: Array.from(newCompleted).filter(id => selectedCourse.modules.find(m => m.id === activeItem.moduleId)?.lessons.some(l => l.id === id))
+        completedLessons: [lessonId]
     });
   };
 
@@ -174,15 +192,18 @@ export default function Home() {
     const newQuizScores = { ...quizScores, [quizId]: score };
     setQuizScores(newQuizScores);
 
+    const progressUpdate: Partial<UserProgress> = {
+        quizScores: { [quizId]: score }
+    };
+
     if (score >= 80) {
       const newCompletedQuizzes = new Set(completedQuizzes);
       newCompletedQuizzes.add(quizId);
       setCompletedQuizzes(newCompletedQuizzes);
+      progressUpdate.completedQuizzes = [quizId];
+
       if (user) {
-        updateProgress(quizId, { 
-            quizScores: newQuizScores,
-            completedQuizzes: Array.from(newCompletedQuizzes)
-        });
+        updateProgress(quizId, progressUpdate);
       }
 
       const currentModuleIndex = selectedCourse.modules.findIndex(m => m.id === quizId);
@@ -194,7 +215,7 @@ export default function Home() {
       }
     } else {
         if(user) {
-            updateProgress(quizId, { quizScores: newQuizScores });
+            updateProgress(quizId, progressUpdate);
         }
     }
   };

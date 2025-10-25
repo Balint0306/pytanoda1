@@ -1,4 +1,3 @@
-
 'use client';
 
 import { CodeDoctor } from '@/components/pylearn/code-doctor';
@@ -18,14 +17,15 @@ import { Progress } from '@/components/ui/progress';
 
 export type UserProgress = {
     id: string; // Module ID
+    userId: string;
     moduleId: string;
-    completedLessons: string[];
-    completedQuizzes: string[];
-    lastViewed: {
+    completedLessons?: string[];
+    completedQuizzes?: string[];
+    lastViewed?: {
         type: 'lesson' | 'quiz';
         itemId: string;
     };
-    quizScores: Record<string, number>;
+    quizScores?: Record<string, number>;
 };
 
 
@@ -33,21 +33,12 @@ function ProgressCard() {
     const { user, initialising } = useUser();
     const firestore = useFirestore();
 
-    const progressQueryBasics = useMemoFirebase(() => {
+    const progressQuery = useMemoFirebase(() => {
         if (!user) return null;
-        return query(collection(firestore, 'users', user.uid, 'progress', 'python-basics', 'modules'));
-    }, [user, firestore]);
-    
-    const progressQueryAdvanced = useMemoFirebase(() => {
-        if (!user) return null;
-        return query(collection(firestore, 'users', user.uid, 'progress', 'advanced-python', 'modules'));
+        return query(collection(firestore, 'users', user.uid, 'progress'));
     }, [user, firestore]);
 
-    const { data: progressDataBasics, isLoading: isLoadingBasics } = useCollection<UserProgress>(progressQueryBasics);
-    const { data: progressDataAdvanced, isLoading: isLoadingAdvanced } = useCollection<UserProgress>(progressQueryAdvanced);
-    
-    const progressData = [...(progressDataBasics || []), ...(progressDataAdvanced || [])];
-    const isLoading = isLoadingBasics || isLoadingAdvanced;
+    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
 
     if (isLoading || initialising) {
         return (
@@ -66,7 +57,9 @@ function ProgressCard() {
     const completedItems = completedLessonsCount + completedQuizzesCount;
     
     const overallProgress = totalCompletableItems > 0 ? (completedItems / totalCompletableItems) * 100 : 0;
-    const highestScore = progressData.length > 0 ? Math.max(0, ...progressData.map(p => Object.values(p.quizScores || {})).flat()) : 0;
+    const highestScore = progressData && progressData.length > 0 
+        ? Math.max(0, ...progressData.map(p => Object.values(p.quizScores || {})).flat()) 
+        : 0;
 
     return (
         <div className="flex flex-col h-full">
@@ -105,25 +98,18 @@ function BadgesCard() {
     const { user, initialising } = useUser();
     const firestore = useFirestore();
 
-    const progressQueryBasics = useMemoFirebase(() => {
+    const progressQuery = useMemoFirebase(() => {
         if (!user) return null;
-        return query(collection(firestore, 'users', user.uid, 'progress', 'python-basics', 'modules'));
-    }, [user, firestore]);
-    
-    const progressQueryAdvanced = useMemoFirebase(() => {
-        if (!user) return null;
-        return query(collection(firestore, 'users', user.uid, 'progress', 'advanced-python', 'modules'));
+        return query(collection(firestore, 'users', user.uid, 'progress'));
     }, [user, firestore]);
 
-    const { data: progressDataBasics, isLoading: isLoadingBasics } = useCollection<UserProgress>(progressQueryBasics);
-    const { data: progressDataAdvanced, isLoading: isLoadingAdvanced } = useCollection<UserProgress>(progressQueryAdvanced);
-
-    const isLoading = isLoadingBasics || isLoadingAdvanced;
-    const progressData = [...(progressDataBasics || []), ...(progressDataAdvanced || [])];
-
-    const completedModules = progressData.filter(p => (p.completedQuizzes || []).includes(p.moduleId)) || [];
+    const { data: progressData, isLoading } = useCollection<UserProgress>(progressQuery);
     
     const allModules = allCourses.flatMap(course => course.modules);
+    
+    const completedModules = progressData?.filter(p => 
+        (p.completedQuizzes || []).includes(p.moduleId)
+    ) || [];
 
     return (
          <div className="w-full">
