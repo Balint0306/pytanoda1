@@ -1,7 +1,6 @@
 
 'use client';
 
-import { CodeDoctor } from '@/components/pylearn/code-doctor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { PyLearnLogo } from '@/components/icons/pylearn-logo';
@@ -9,13 +8,12 @@ import Link from 'next/link';
 import { useUser } from '@/firebase/auth/use-user';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { ArrowRight, CheckCircle2, HelpCircle, Star, Trophy, Book } from 'lucide-react';
+import { ArrowRight, CheckCircle2, HelpCircle, Star, Trophy, Book, Beaker, Sparkles } from 'lucide-react';
 import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import { collection, query } from 'firebase/firestore';
 import { allCourses, type Course, type Module } from '@/lib/courses';
 import { Progress } from '@/components/ui/progress';
-import { CodeTester } from '@/components/pylearn/code-tester';
 
 export type UserProgress = {
     id: string; // Module ID
@@ -198,8 +196,44 @@ export default function DashboardPage() {
         </Card>
 
         <div className="grid lg:grid-cols-2 gap-8">
-            <CodeTester />
-            <CodeDoctor />
+            <Card className="flex flex-col">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                        <Beaker className="h-6 w-6 text-primary" />
+                        Kód Teszter
+                    </CardTitle>
+                    <CardDescription>Teszteld a tudásod! Add meg a feladatot, illeszd be a kódodat, és az AI kiértékeli a megoldásod helyességét.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow">
+                    <p className="text-sm text-muted-foreground">Ez az eszköz segít ellenőrizni, hogy a kódod funkcionálisan azt csinálja-e, amit a feladatleírás kér. Az AI szimulálja a futtatást, és részletes visszajelzést ad a helyességről, a hibákról és a lehetséges javításokról.</p>
+                </CardContent>
+                <CardFooter>
+                    <Button asChild className="w-full">
+                        <Link href="/code-tester">
+                            Irány a Kód Teszter <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                </CardFooter>
+            </Card>
+             <Card className="flex flex-col">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                        <Sparkles className="h-6 w-6 text-primary" />
+                        Kóddoktor
+                    </CardTitle>
+                    <CardDescription>Elakadtál? Az AI segít megérteni a kódot, elmagyarázza a működését és segít a hibakeresésben.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow">
+                     <p className="text-sm text-muted-foreground">Másold be a Python kódodat, és az AI részletesen, lépésről-lépésre elmagyarázza, mit csinál. Ha hiba van benne, segít megtalálni és kijavítani, sőt, még javaslatokat is tesz a hatékonyabb megoldásokra.</p>
+                </CardContent>
+                <CardFooter>
+                    <Button asChild className="w-full">
+                        <Link href="/code-doctor">
+                            Irány a Kóddoktor <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                    </Button>
+                </CardFooter>
+            </Card>
         </div>
 
         <div className="grid gap-8">
@@ -210,3 +244,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+

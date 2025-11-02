@@ -1,3 +1,4 @@
+
 import { z } from 'genkit';
 
 // AI Chat
@@ -99,3 +100,17 @@ export const GenerateModuleOutputSchema = z.object({
     quiz: z.array(QuestionSchema).describe("Egy tömb, ami a kért számú kvízkérdést tartalmazza."),
 });
 export type GenerateModuleOutput = z.infer<typeof GenerateModuleOutputSchema>;
+
+
+// Code Tester V2
+const TestTraceStepSchema = z.object({
+    type: z.enum(['input', 'output', 'info']),
+    content: z.string(),
+});
+
+export const CodeTesterOutputSchema = z.object({
+    isCorrect: z.boolean().describe("Igaz, ha a kód helyes és eléri a feladat célját, egyébként hamis."),
+    trace: z.array(TestTraceStepSchema).describe("A tesztelés lépésről-lépésre történő naplója. Mutassa be a szimulált bemeneteket és a kód által generált kimeneteket."),
+    feedback: z.string().describe("Egy markdown formátumú, részletes végső értékelés a teszt eredményéről. Tartalmazza a teszteseteket, a helyességet, és hiba esetén a javítási javaslatokat."),
+});
+export type CodeTesterOutput = z.infer<typeof CodeTesterOutputSchema>;

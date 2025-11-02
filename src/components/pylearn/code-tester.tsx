@@ -1,22 +1,88 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Beaker, Terminal, Bot } from 'lucide-react';
+import { Loader2, Beaker, Terminal, Bot, ChevronRight, CheckCircle2, XCircle } from 'lucide-react';
 import { testCode } from '@/ai/flows/code-tester-flow';
-import { Skeleton } from '../ui/skeleton';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useUser } from '@/firebase/auth/use-user';
 import { Label } from '../ui/label';
+import { cn } from '@/lib/utils';
+
+type TraceStep = {
+  type: 'input' | 'output' | 'info';
+  content: string;
+};
+
+type TestResult = {
+  isCorrect: boolean;
+  trace: TraceStep[];
+  feedback: string;
+};
+
+function AnimatedConsole({ trace }: { trace: TraceStep[] }) {
+  const [visibleTrace, setVisibleTrace] = useState<TraceStep[]>([]);
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setVisibleTrace([]);
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < trace.length) {
+        setVisibleTrace(prev => [...prev, trace[i]]);
+        i++;
+      } else {
+        clearInterval(interval);
+      }
+    }, 300); // Animation delay
+
+    return () => clearInterval(interval);
+  }, [trace]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [visibleTrace]);
+
+  return (
+    <div className="bg-gray-900 text-white font-mono text-sm rounded-lg p-4 h-64 overflow-y-auto" ref={scrollRef}>
+      {visibleTrace.map((step, index) => {
+        const isInput = step.type === 'input';
+        const parts = isInput ? step.content.split('>') : [step.content];
+        const promptText = isInput ? parts[0] + '>' : '';
+        const inputText = isInput ? parts.slice(1).join('>') : '';
+
+        return (
+          <div key={index} className="flex items-center whitespace-pre-wrap">
+            <ChevronRight className="w-4 h-4 mr-2 text-gray-500 flex-shrink-0" />
+            {isInput ? (
+              <span>
+                <span className="text-gray-400">{promptText}</span>
+                <span className="text-cyan-400">{inputText}</span>
+              </span>
+            ) : (
+              <span className={cn(step.type === 'info' ? 'text-gray-400 italic' : 'text-white')}>
+                {step.content}
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 
 export function CodeTester() {
   const [code, setCode] = useState('');
   const [task, setTask] = useState('');
-  const [analysis, setAnalysis] = useState('');
+  const [result, setResult] = useState<TestResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { user } = useUser();
@@ -28,7 +94,7 @@ export function CodeTester() {
     };
     setIsLoading(true);
     setError(null);
-    setAnalysis('');
+    setResult(null);
 
     try {
       const result = await testCode({
@@ -36,7 +102,7 @@ export function CodeTester() {
         taskDescription: task,
         userName: user?.displayName?.split(' ')[0] || undefined
       });
-      setAnalysis(result);
+      setResult(result);
     } catch (err) {
       console.error(err);
       setError('Hiba történt a tesztelés során. Kérlek, próbáld újra később.');
@@ -57,27 +123,29 @@ export function CodeTester() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className='space-y-2'>
-          <Label htmlFor="task-description">Feladat leírása</Label>
-          <Textarea
-            id="task-description"
-            value={task}
-            onChange={(e) => setTask(e.target.value)}
-            placeholder={`Pl.: Írj egy függvényt, ami összead két számot.`}
-            className="min-h-[100px] text-sm"
-            disabled={isLoading}
-          />
-        </div>
-        <div className='space-y-2'>
-          <Label htmlFor="code-to-test">Tesztelendő kód</Label>
-          <Textarea
-            id="code-to-test"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder={`def osszead(a, b):\n    return a + b`}
-            className="min-h-[150px] font-mono text-sm bg-secondary/50"
-            disabled={isLoading}
-          />
+        <div className="grid lg:grid-cols-2 gap-6">
+            <div className='space-y-2'>
+                <Label htmlFor="task-description">Feladat leírása</Label>
+                <Textarea
+                    id="task-description"
+                    value={task}
+                    onChange={(e) => setTask(e.target.value)}
+                    placeholder={`Pl.: Írj egy függvényt, ami összead két számot.`}
+                    className="min-h-[250px] text-sm"
+                    disabled={isLoading}
+                />
+            </div>
+            <div className='space-y-2'>
+                <Label htmlFor="code-to-test">Tesztelendő kód</Label>
+                <Textarea
+                    id="code-to-test"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    placeholder={`def osszead(a, b):\n    return a + b`}
+                    className="min-h-[250px] font-mono text-sm bg-secondary/50"
+                    disabled={isLoading}
+                />
+            </div>
         </div>
 
 
@@ -101,22 +169,38 @@ export function CodeTester() {
         )}
         
         {isLoading && (
-            <div className="space-y-4">
-                <Skeleton className="h-6 w-1/3" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
+            <div className='space-y-4'>
+                <h3 className="font-bold text-lg font-headline flex items-center gap-2">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Tesztelek...
+                </h3>
+                <div className="bg-gray-900 text-white font-mono text-sm rounded-lg p-4 h-64">
+                    <p className='flex items-center'><ChevronRight className="w-4 h-4 mr-2 text-gray-500 flex-shrink-0" />A tesztkörnyezet előkészítése...</p>
+                </div>
             </div>
         )}
 
-        {analysis && !isLoading && (
-          <div>
-            <h3 className="font-bold text-lg mb-2 font-headline flex items-center gap-2">
-                <Bot className="h-5 w-5"/>
-                AI Elemzés:
-            </h3>
-            <div className="prose prose-sm dark:prose-invert max-w-none p-4 bg-secondary/50 rounded-md">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{analysis}</ReactMarkdown>
+        {result && !isLoading && (
+          <div className='space-y-6'>
+            <div>
+                <h3 className="font-bold text-lg mb-2 font-headline flex items-center gap-2">
+                    <Terminal className="h-5 w-5" />
+                    Szimulált Konzol
+                </h3>
+                <AnimatedConsole trace={result.trace} />
+            </div>
+            <div>
+                <h3 className="font-bold text-lg mb-2 font-headline flex items-center gap-2">
+                    <Bot className="h-5 w-5"/>
+                    AI Értékelés
+                </h3>
+                 <Alert variant={result.isCorrect ? 'default' : 'destructive'} className={cn('max-w-none', result.isCorrect ? "bg-green-500/10 border-green-500/50" : "bg-red-500/10 border-red-500/50")}>
+                    {result.isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
+                    <AlertTitle>{result.isCorrect ? 'Sikeres Teszt' : 'Sikertelen Teszt'}</AlertTitle>
+                    <AlertDescription className="prose prose-sm dark:prose-invert max-w-none">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{result.feedback}</ReactMarkdown>
+                    </AlertDescription>
+                </Alert>
             </div>
           </div>
         )}
