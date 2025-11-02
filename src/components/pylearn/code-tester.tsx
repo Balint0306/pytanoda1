@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -54,6 +53,7 @@ function AnimatedConsole({ trace }: { trace: TraceStep[] }) {
   return (
     <div className="bg-gray-900 text-white font-mono text-sm rounded-lg p-4 h-64 overflow-y-auto" ref={scrollRef}>
       {visibleTrace.map((step, index) => {
+        if (!step) return null;
         const isInput = step.type === 'input';
         const parts = isInput ? step.content.split('>') : [step.content];
         const promptText = isInput ? parts[0] + '>' : '';
