@@ -6,12 +6,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Sparkles, Terminal } from 'lucide-react';
+import { Loader2, Sparkles, Terminal, Bot } from 'lucide-react';
 import { diagnoseCode } from '@/ai/flows/code-doctor-flow';
 import { Skeleton } from '../ui/skeleton';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useUser } from '@/firebase/auth/use-user';
+import { Label } from '../ui/label';
 
 export function CodeDoctor() {
   const [code, setCode] = useState('');
@@ -48,18 +49,20 @@ export function CodeDoctor() {
           Kóddoktor
         </CardTitle>
         <CardDescription>
-          Illeszd be a Python kódodat, és az AI segít elmagyarázni, hogyan működik, vagy segít megtalálni a hibákat.
+          Illeszd be a Python kódodat, és az AI elmagyarázza, hogyan működik, vagy segít megtalálni a hibákat.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div>
-          <Textarea
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder={`# Példa:\ndef koszont(nev):\n    print("Szia, " + nev)\n\nkoszont("Világ")`}
-            className="min-h-[200px] font-mono text-sm bg-secondary/50"
-            disabled={isLoading}
-          />
+        <div className='space-y-2'>
+            <Label htmlFor="code-to-diagnose">Elemzendő kód</Label>
+            <Textarea
+                id="code-to-diagnose"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder={`# Példa:\ndef koszont(nev):\n    print("Szia, " + nev)\n\nkoszont("Világ")`}
+                className="min-h-[250px] font-mono text-sm bg-secondary/50"
+                disabled={isLoading}
+            />
         </div>
 
         <div className="flex justify-end">
@@ -92,7 +95,10 @@ export function CodeDoctor() {
 
         {analysis && !isLoading && (
           <div>
-            <h3 className="font-bold text-lg mb-2 font-headline">AI Elemzés:</h3>
+            <h3 className="font-bold text-lg mb-2 font-headline flex items-center gap-2">
+                <Bot className="h-5 w-5" />
+                AI Elemzés:
+            </h3>
             <div className="prose prose-sm dark:prose-invert max-w-none p-4 bg-secondary/50 rounded-md">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{analysis}</ReactMarkdown>
             </div>

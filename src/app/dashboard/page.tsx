@@ -15,6 +15,7 @@ import { useFirestore } from '@/firebase/provider';
 import { collection, query } from 'firebase/firestore';
 import { allCourses, type Course, type Module } from '@/lib/courses';
 import { Progress } from '@/components/ui/progress';
+import { CodeTester } from '@/components/pylearn/code-tester';
 
 export type UserProgress = {
     id: string; // Module ID
@@ -196,13 +197,13 @@ export default function DashboardPage() {
             </CardContent>
         </Card>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2">
-                <CodeDoctor />
-            </div>
-            <div>
-                <BadgesCard userProgress={userProgress} />
-            </div>
+        <div className="grid lg:grid-cols-2 gap-8">
+            <CodeTester />
+            <CodeDoctor />
+        </div>
+
+        <div className="grid gap-8">
+            <BadgesCard userProgress={userProgress} />
         </div>
 
       </main>
