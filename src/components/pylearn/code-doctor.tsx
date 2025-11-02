@@ -60,7 +60,7 @@ export function CodeDoctor() {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder={`# Példa:\ndef koszont(nev):\n    print("Szia, " + nev)\n\nkoszont("Világ")`}
-                className="min-h-[250px] font-mono text-sm bg-secondary/50"
+                className="min-h-[400px] font-mono text-sm bg-secondary/50"
                 disabled={isLoading}
             />
         </div>

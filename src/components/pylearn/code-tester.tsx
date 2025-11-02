@@ -132,7 +132,7 @@ export function CodeTester() {
                     value={task}
                     onChange={(e) => setTask(e.target.value)}
                     placeholder={`Pl.: Írj egy függvényt, ami összead két számot.`}
-                    className="min-h-[250px] text-sm"
+                    className="min-h-[400px] text-sm"
                     disabled={isLoading}
                 />
             </div>
@@ -143,7 +143,7 @@ export function CodeTester() {
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder={`def osszead(a, b):\n    return a + b`}
-                    className="min-h-[250px] font-mono text-sm bg-secondary/50"
+                    className="min-h-[400px] font-mono text-sm bg-secondary/50"
                     disabled={isLoading}
                 />
             </div>
