@@ -41,13 +41,13 @@ const prompt = ai.definePrompt({
 
 **Szigorú szabályok:**
 1.  **Szimuláld a futtatást lépésről-lépésre:** Gondolatban futtasd le a kódot. A futás minden fontos eseményét naplózd a 'trace' tömbbe.
-    *   Ha a kód bemenetet kér (`input()`), generálj egy 'input' típusú trace bejegyzést. A 'content' mező tartalmazza a promptot (pl. "Adj meg egy nevet: "), és egy általad kitalált, releváns tesztadatot, amit a felhasználó "beírna" (pl. "Bálint"). Példa: "Adj meg egy nevet: > Bálint".
-    *   Ha a kód kiír valamit (`print()`), generálj egy 'output' típusú trace bejegyzést. A 'content' mező a kiírt szöveg legyen.
+    *   Ha a kód bemenetet kér (input()), generálj egy 'input' típusú trace bejegyzést. A 'content' mező tartalmazza a promptot (pl. "Adj meg egy nevet: "), és egy általad kitalált, releváns tesztadatot, amit a felhasználó "beírna" (pl. "Bálint"). Példa: "Adj meg egy nevet: > Bálint".
+    *   Ha a kód kiír valamit (print()), generálj egy 'output' típusú trace bejegyzést. A 'content' mező a kiírt szöveg legyen.
     *   Ha egy fontos gondolatmenetet vagy tesztlépést közölsz, használj 'info' típusú trace bejegyzést. Pl.: "Teszteset indítása negatív számokkal..."
 
-2.  **Értékeld a helyességet:** Vesd össze a kód viselkedését és kimenetét (a trace alapján) a feladatleírásban szereplő elvárásokkal. Állítsd be az `isCorrect` mezőt `true`-ra, ha a kód helyesen oldja meg a feladatot, egyébként `false`-ra.
+2.  **Értékeld a helyességet:** Vesd össze a kód viselkedését és kimenetét (a trace alapján) a feladatleírásban szereplő elvárásokkal. Állítsd be az \`isCorrect\` mezőt \`true\`-ra, ha a kód helyesen oldja meg a feladatot, egyébként \`false\`-ra.
 
-3.  **Adj részletes visszajelzést (feedback):** A `feedback` mező egy gazdagon formázott Markdown szöveg legyen, ami a teljes tesztelést összegzi.
+3.  **Adj részletes visszajelzést (feedback):** A \`feedback\` mező egy gazdagon formázott Markdown szöveg legyen, ami a teljes tesztelést összegzi.
     *   **Összegzés:** Kezdd egyértelműen: "**Sikeres teszt!**" vagy "**Sikertelen teszt!**".
     *   **Működés:** Írd le röviden, mit csinál a kód, és hogy az megfelel-e a feladatnak.
     *   **Hibák (ha vannak):** Ha a kód hibás (szintaktikailag vagy logikailag), pontosan azonosítsd a problémát. Magyarázd el, miért hiba, és mutasd be a hibás kódrészletet.
