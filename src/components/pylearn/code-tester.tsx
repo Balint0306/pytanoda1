@@ -13,6 +13,7 @@ import remarkGfm from 'remark-gfm';
 import { useUser } from '@/firebase/auth/use-user';
 import { Label } from '../ui/label';
 import { cn } from '@/lib/utils';
+import { Checkbox } from '../ui/checkbox';
 
 type TraceStep = {
   type: 'input' | 'output' | 'info';
@@ -79,6 +80,20 @@ function AnimatedConsole({ trace }: { trace: TraceStep[] }) {
   );
 }
 
+const concepts = [
+    { id: 'valtozok', label: 'Változók és Típusok' },
+    { id: 'muveletek', label: 'Műveletek' },
+    { id: 'input', label: 'Felhasználói Bemenet (input)' },
+    { id: 'if', label: 'Elágazások (if/elif/else)' },
+    { id: 'while', label: 'While-ciklus' },
+    { id: 'for', label: 'For-ciklus és Range' },
+    { id: 'list', label: 'Listák' },
+    { id: 'dict', label: 'Szótárak (Dictionary)' },
+    { id: 'tuple', label: 'Tuple-ök' },
+    { id: 'set', label: 'Halmazok (Set)' },
+    { id: 'def', label: 'Függvények (def)' },
+    { id: 'oop', label: 'Osztályok (OOP)' },
+]
 
 export function CodeTester() {
   const [code, setCode] = useState('');
@@ -87,6 +102,15 @@ export function CodeTester() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { user } = useUser();
+  const [selectedConcepts, setSelectedConcepts] = useState<string[]>([]);
+
+  const handleConceptChange = (conceptId: string) => {
+    setSelectedConcepts(prev => 
+        prev.includes(conceptId) 
+        ? prev.filter(c => c !== conceptId)
+        : [...prev, conceptId]
+    );
+  }
 
   const handleAnalyze = async () => {
     if (!code.trim() || !task.trim()) {
@@ -101,7 +125,8 @@ export function CodeTester() {
       const result = await testCode({
         code,
         taskDescription: task,
-        userName: user?.displayName?.split(' ')[0] || undefined
+        userName: user?.displayName?.split(' ')[0] || undefined,
+        allowedConcepts: selectedConcepts
       });
       setResult(result);
     } catch (err) {
@@ -120,10 +145,29 @@ export function CodeTester() {
           Kód Teszter
         </CardTitle>
         <CardDescription>
-          Add meg a feladatot, illeszd be a kódodat, és az AI leteszteli, hogy a megoldásod helyes-e.
+          Add meg a feladatot, a kódot, válaszd ki a megengedett eszközöket, és az AI leteszteli a megoldásod.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        <div className="space-y-4">
+            <Label>Engedélyezett Koncepciók</Label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4 border rounded-md">
+                {concepts.map(concept => (
+                    <div key={concept.id} className="flex items-center space-x-2">
+                        <Checkbox 
+                            id={`concept-${concept.id}`} 
+                            checked={selectedConcepts.includes(concept.id)}
+                            onCheckedChange={() => handleConceptChange(concept.id)}
+                            disabled={isLoading}
+                        />
+                        <Label htmlFor={`concept-${concept.id}`} className="text-sm font-medium leading-none cursor-pointer">
+                            {concept.label}
+                        </Label>
+                    </div>
+                ))}
+            </div>
+        </div>
+
         <div className="grid lg:grid-cols-2 gap-6">
             <div className='space-y-2'>
                 <Label htmlFor="task-description">Feladat leírása</Label>

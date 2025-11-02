@@ -1,4 +1,3 @@
-
 import { z } from 'genkit';
 
 // AI Chat
@@ -107,7 +106,10 @@ export const CodeTesterInputSchema = z.object({
   taskDescription: z.string().describe('A feladat leírása, amit a felhasználó kódjának meg kell oldania.'),
   code: z.string().describe('A felhasználó által beküldött Python kód.'),
   userName: z.string().optional().describe('A felhasználó neve, ha be van jelentkezve.'),
+  allowedConcepts: z.array(z.string()).optional().describe('A Python-koncepciók listája, amiket a felhasználó használhat a megoldásban.'),
 });
+export type CodeTesterInput = z.infer<typeof CodeTesterInputSchema>;
+
 
 const TestTraceStepSchema = z.object({
     type: z.enum(['input', 'output', 'info']),
