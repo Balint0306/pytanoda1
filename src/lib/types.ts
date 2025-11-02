@@ -102,7 +102,13 @@ export const GenerateModuleOutputSchema = z.object({
 export type GenerateModuleOutput = z.infer<typeof GenerateModuleOutputSchema>;
 
 
-// Code Tester V2
+// Code Tester
+export const CodeTesterInputSchema = z.object({
+  taskDescription: z.string().describe('A feladat leírása, amit a felhasználó kódjának meg kell oldania.'),
+  code: z.string().describe('A felhasználó által beküldött Python kód.'),
+  userName: z.string().optional().describe('A felhasználó neve, ha be van jelentkezve.'),
+});
+
 const TestTraceStepSchema = z.object({
     type: z.enum(['input', 'output', 'info']),
     content: z.string(),

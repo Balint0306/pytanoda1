@@ -6,27 +6,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-
-const CodeTesterInputSchema = z.object({
-  taskDescription: z.string().describe('A feladat leírása, amit a felhasználó kódjának meg kell oldania.'),
-  code: z.string().describe('A felhasználó által beküldött Python kód.'),
-  userName: z.string().optional().describe('A felhasználó neve, ha be van jelentkezve.'),
-});
-
-export type CodeTesterInput = z.infer<typeof CodeTesterInputSchema>;
-
-const TestTraceStepSchema = z.object({
-    type: z.enum(['input', 'output', 'info']),
-    content: z.string(),
-});
-
-const CodeTesterOutputSchema = z.object({
-    isCorrect: z.boolean().describe("Igaz, ha a kód helyes és eléri a feladat célját, egyébként hamis."),
-    trace: z.array(TestTraceStepSchema).describe("A tesztelés lépésről-lépésre történő naplója. Mutassa be a szimulált bemeneteket és a kód által generált kimeneteket."),
-    feedback: z.string().describe("Egy markdown formátumú, részletes végső értékelés a teszt eredményéről. Tartalmazza a teszteseteket, a helyességet, és hiba esetén a javítási javaslatokat."),
-});
-
-export type CodeTesterOutput = z.infer<typeof CodeTesterOutputSchema>;
+import { CodeTesterInputSchema, CodeTesterOutputSchema, type CodeTesterInput, type CodeTesterOutput } from '@/lib/types';
 
 
 export async function testCode(input: CodeTesterInput): Promise<CodeTesterOutput> {
@@ -68,6 +48,7 @@ const prompt = ai.definePrompt({
 {{{code}}}
 \`\`\`
 ---
+**A felhasználó neve:** {{{userName}}}
 
 Készítsd el a teljes tesztjelentést a fenti JSON struktúra és szempontok alapján!`,
 });
