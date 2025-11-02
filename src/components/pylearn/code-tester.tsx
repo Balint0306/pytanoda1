@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,6 +13,7 @@ import { useUser } from '@/firebase/auth/use-user';
 import { Label } from '../ui/label';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '../ui/checkbox';
+import * as React from 'react';
 
 type TraceStep = {
   type: 'input' | 'output' | 'info';
@@ -81,9 +81,6 @@ function AnimatedConsole({ trace }: { trace: TraceStep[] }) {
 }
 
 const concepts = [
-    { id: 'valtozok', label: 'Változók és Típusok' },
-    { id: 'muveletek', label: 'Műveletek' },
-    { id: 'input', label: 'Felhasználói Bemenet (input)' },
     { id: 'if', label: 'Elágazások (if/elif/else)' },
     { id: 'while', label: 'While-ciklus' },
     { id: 'for', label: 'For-ciklus és Range' },
